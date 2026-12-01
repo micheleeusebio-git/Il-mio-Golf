@@ -1,0 +1,12 @@
+IL MIO GOLF - app per Android (PWA)
+
+1. Pubblica questi file su GitHub Pages (o un altro hosting HTTPS).
+   Carica il CONTENUTO di questa cartella, non la cartella stessa.
+2. Apri l'indirizzo dal telefono con Chrome, menu (tre puntini) > Installa app.
+3. Nell'app vai su Dati > Scegli il file e importa storico-golf.json.
+
+I tuoi round restano solo sul telefono. Fai un backup da Dati ogni tanto.
+
+Per pubblicare un aggiornamento: sostituisci i file e cambia VERSION in sw.js
+(per esempio da ilmiogolf-v1 a ilmiogolf-v2), altrimenti il telefono continua
+a usare la versione salvata.

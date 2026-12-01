@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Il mio golf</title>
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#133224" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Libre Caslon Text";src:url(fonts/libre-caslon-text-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Libre Caslon Text";src:url(fonts/libre-caslon-text-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url(fonts/source-sans-3-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url(fonts/source-sans-3-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url(fonts/source-sans-3-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  /* Augusta: verde profondo, giallo bandiera, rosso per i punteggi sotto par */
+  --augusta:#0E5A3C; --augusta-2:#2E6550; --on-augusta:#FFFFFF; --on-augusta-muted:#CFE0D6;
+  --bg:#EEF2EF; --surface:#FFFFFF; --ink:#1B2B23; --muted:#5E6E65; --line:#D5DDD8;
+  --green:#006747; --green-soft:#E1EEE7; --yellow:#F2D400; --flag:#F2D400;
+  --red:#C8102E; --red-soft:#FBE7EA; --focus:#006747;
+  --serif:"Libre Caslon Text",Georgia,"Times New Roman",serif; --body:"Source Sans 3","Helvetica Neue",Arial,sans-serif;
+  --nav-h:62px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{--augusta:#0B3D29; --augusta-2:#174B36; --on-augusta-muted:#B9CFC2;
+    --bg:#0D261B; --surface:#133224; --ink:#F1F3EC; --muted:#A9BDB1; --line:#285040;
+    --green:#7FCFA4; --green-soft:#1B4130; --red:#FF7A85; --red-soft:#3A1F24; --focus:#F2D400; color-scheme:dark}
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px))}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px}
+
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px);margin-top:calc(-1 * env(safe-area-inset-top,0px))}
+header.top .wrap{display:flex;align-items:center;justify-content:center;min-height:56px}
+.brand{font-family:var(--serif);font-style:normal;font-weight:400;font-size:24px;color:var(--green);display:flex;align-items:center;gap:10px;letter-spacing:.01em}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--nav-h);text-decoration:none;color:var(--muted);font-size:13px;font-weight:600}
+nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current="page"]{color:var(--green)}
+nav.tabs a[aria-current="page"]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;background:var(--yellow);border-radius:0 0 3px 3px}
+
+main{padding:16px 0 32px}
+section.view[hidden]{display:none}
+h2{font-family:var(--serif);font-weight:400;font-size:26px;color:var(--green);margin:34px 0 12px;line-height:1.15}
+h2:first-child{margin-top:0}
+p.lead{color:var(--muted);margin:0 0 14px;max-width:62ch}
+.note{color:var(--muted);font-size:14px}
+.under{color:var(--red)!important}
+
+/* hero: banda verde Augusta con tabellone */
+.hero{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--augusta)}
+.hero-band{background:var(--augusta);color:var(--on-augusta);padding:18px 16px 16px;
+  background-image:radial-gradient(120% 80% at 100% 120%, var(--augusta-2) 0, transparent 60%)}
+.hero-date{color:var(--yellow);font-weight:600;font-size:15px}
+.hero-title{font-family:var(--serif);font-size:27px;line-height:1.15;margin:4px 0 2px}
+.hero-sub{color:var(--on-augusta-muted);font-size:15px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);background:#FFFFFF;color:#1B2B23;border-radius:10px;margin-top:14px;overflow:hidden}
+.board>div{padding:8px 4px 7px;text-align:center;border-left:1px solid #D5DDD8}
+.board>div:first-child{border-left:0}
+.board .bk{font-size:12px;color:#5E6E65;font-weight:600}
+.board .bv{font-family:var(--serif);font-size:24px;line-height:1.1;color:#006747}
+.board .bv.under{color:#C8102E!important}
+.board .bv.big{font-size:30px;color:#1B2B23}
+.board-20{grid-template-columns:repeat(6,1fr)}
+.board-20>div{padding:12px 6px 10px;border-left:1px solid #D5DDD8}
+.board-20>.w3{grid-column:span 3}
+.board-20>.w2{grid-column:span 2;border-top:1px solid #D5DDD8}
+.board-20>.w3+.w3{border-left:1px solid #D5DDD8}
+.board-20>.w3:first-child,.board-20>.w2:nth-child(3){border-left:0}
+.board-20 .w3 .bv{font-size:40px;line-height:1.05}
+.board-20 .w2 .bv{font-size:25px}
+.board-20 .bk{line-height:1.2;min-height:2.4em;display:flex;align-items:flex-end;justify-content:center}
+.board-20 .w3 .bk{min-height:0}
+.bd{font-size:12px;font-weight:600;color:#5E6E65;margin-top:2px}
+.bd.up{color:#006747}
+.bd.down{color:#8A6420}
+.sc-card{padding:12px 12px 14px}
+
+/* scorecard */
+.card-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.sc{border-collapse:collapse;width:100%;min-width:296px;font-variant-numeric:tabular-nums;margin-top:6px}
+table.sc th,table.sc td{text-align:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
+table.sc th{font-weight:600;color:var(--muted);font-size:13px}
+table.sc thead th{color:var(--green)}
+table.sc .rowh{text-align:left;padding-left:0;color:var(--muted);font-weight:600;font-size:13px;width:42px}
+table.sc td.tot{font-family:var(--serif);font-size:17px;border-left:1px solid var(--line);padding-left:4px;color:var(--green)}
+table.sc tr:last-child td{border-bottom:none}
+@media (max-width:420px){table.sc th,table.sc td{font-size:14px}}
+.mk{display:inline-grid;place-items:center;width:23px;height:23px;font-family:var(--serif);font-size:16px}
+.mk.b1{border:1.5px solid var(--red);border-radius:50%;color:var(--red)}
+.mk.b2{border:1.5px solid var(--red);border-radius:50%;color:var(--red);box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--red)}
+.mk.o1{border:1.5px solid var(--green);color:var(--green)}
+.mk.o2{border:1.5px solid var(--green);color:var(--green);box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--green)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green)}
+.dot.off{background:transparent;border:1.5px solid var(--line)}
+.fw{font-size:16px;color:var(--muted);font-family:system-ui,sans-serif}
+.fw.hit{color:var(--green);font-weight:700}
+.fw.miss{color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:10px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .mk{width:20px;height:20px;font-size:12px}
+
+.filters{display:flex;gap:6px;overflow-x:auto;margin:6px 0 14px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;border:1px solid var(--green);color:var(--green);background:transparent;border-radius:999px;padding:6px 15px;cursor:pointer;font-weight:600;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--green);color:var(--surface)}
+
+/* statistiche come celle del tabellone */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+@media (min-width:700px){.stats{grid-template-columns:repeat(3,1fr)}}
+.stat{padding:12px 14px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.stat .k{color:var(--muted);font-size:14px;font-weight:600}
+.stat .v{font-family:var(--serif);font-size:32px;line-height:1.15;color:var(--green)}
+.stat .s{font-size:13px;color:var(--muted)}
+.mxt td.mx{text-align:center;padding:8px 4px}
+.mxt td.mxl{min-width:0;white-space:nowrap}
+.mxt th.l{text-align:left}
+.mxt th{text-align:center}
+.mxp{font-family:var(--serif);font-size:19px;color:var(--green);line-height:1.1}
+.mxn{font-size:12px;color:var(--muted);min-height:1em}
+h3.sub{font-family:var(--serif);font-weight:400;font-size:18px;color:var(--green);margin:18px 0 8px}
+.delta{font-family:var(--body);font-weight:700;font-size:14px;margin-left:6px;vertical-align:middle}
+.delta.good{color:var(--green)} .delta.bad{color:var(--muted)}
+
+.chart-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 10px 6px}
+.chart-box svg{display:block;width:100%;height:auto}
+.chart-box .ax{fill:var(--muted);font-size:13px;font-family:var(--body)}
+.chart-box .grid{stroke:var(--line);stroke-width:1}
+.chart-box .pt{fill:var(--muted);opacity:.35}
+.chart-box .roll{fill:none;stroke:var(--green);stroke-width:2.5;stroke-linejoin:round}
+.chart-box .yr{stroke:var(--line);stroke-dasharray:3 3}
+
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table.t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:10px 10px 10px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left;padding-left:12px}
+table.t th{font-weight:600;color:#FFFFFF;background:var(--augusta);font-size:14px;border-bottom:0}
+table.t td{font-family:var(--body)}
+table.t td.num{font-family:var(--serif);color:var(--green)}
+table.t td.name{white-space:normal;min-width:120px;font-weight:600;text-align:left}
+table.t th.l{text-align:left}
+table.t tr:last-child td{border-bottom:0}
+table.t tr.rrow{cursor:pointer}
+table.t tr.rrow:active td{background:var(--green-soft)}
+table.t tr.detail td{background:var(--bg);padding:12px 10px 16px;text-align:left}
+table.t tr.detail table.sc th,table.t tr.detail table.sc td{padding:4px 0;text-align:center;background:transparent;white-space:nowrap;border-bottom:1px solid var(--line);font-size:14px}
+table.t tr.detail table.sc thead th{color:var(--green);font-size:13px;font-weight:600}
+table.t tr.detail table.sc .rowh{text-align:left;padding-left:0;color:var(--muted);font-size:13px;font-weight:600}
+table.t tr.detail table.sc td.tot{padding-left:4px;font-family:var(--serif);font-size:16px;color:var(--green)}
+table.t tr.detail table.sc tr:last-child td{border-bottom:0}
+.tag{font-size:12px;color:var(--muted);font-weight:600;margin-left:6px;border:1px solid var(--line);border-radius:999px;padding:0 6px}
+#v-aggiungi .tscroll{background:transparent;border:0;border-radius:0}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel+.panel{margin-top:14px}
+.panel h3{font-family:var(--serif);font-weight:400;font-size:20px;color:var(--green);margin:0 0 6px}
+.drop{border:1.5px dashed var(--green);border-radius:12px;padding:22px;text-align:center;cursor:pointer;color:var(--green)}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.thumbs img{height:110px;border-radius:8px;border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{border:1.5px solid var(--green);border-radius:999px;padding:11px 20px;font-weight:600;cursor:pointer;background:var(--green);color:var(--surface);text-decoration:none;display:inline-block}
+.btn.sec{background:transparent;color:var(--green)}
+.btn.danger{background:transparent;color:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);font-weight:600}
+label.f input{padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:400}
+table.holes{border-collapse:collapse;width:100%}
+table.holes th{font-weight:600;color:var(--green);text-align:left;padding:6px 3px;border-bottom:2px solid var(--green);font-size:14px}
+table.holes td{padding:4px 3px;border-bottom:1px solid var(--line)}
+table.holes td:first-child{font-family:var(--serif);font-size:18px;color:var(--green);width:28px}
+table.holes input,table.holes select{width:100%;min-width:44px;padding:8px 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:16px;text-align:center}
+table.holes .missing{border-color:var(--yellow)!important;box-shadow:0 0 0 1px var(--yellow);background:transparent!important}
+table.holes td.hn{text-align:center;width:24px;line-height:1}
+table.holes td.hn .g{display:block;height:10px;margin-top:3px}
+table.holes td.hn .dot{width:7px;height:7px;vertical-align:top}
+table.holes input,table.holes select{min-width:38px!important}
+table.holes input.psi{border-color:var(--green);border-width:1.5px}
+table.holes input:disabled{opacity:.4}
+td.ps{color:var(--green);font-weight:600}
+.viewer{position:sticky;top:56px;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:0 0 12px;box-shadow:0 6px 14px -10px rgba(0,0,0,.5)}
+.viewer-img{height:34vh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px 10px 0 0;background:#000}
+.viewer-img img{display:block;max-width:none}
+.viewer-bar{display:flex;border-top:1px solid var(--line)}
+.viewer-bar button{flex:1;height:38px;border:0;background:transparent;color:var(--green);font-size:20px;cursor:pointer;font-family:system-ui,sans-serif}
+.viewer-bar button+button{border-left:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg.missing{border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow)}
+.seg button{flex:1;min-width:26px;height:36px;border:0;background:var(--bg);cursor:pointer;font-size:16px;padding:0;font-family:system-ui,sans-serif}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--green);color:var(--surface)}
+.seg button[aria-pressed="true"].m{background:var(--muted)}
+.seg button:disabled{opacity:.35}
+.status{margin-top:12px;min-height:1.4em}
+.status.err{color:var(--red)}
+details.raw{margin-top:10px;font-size:13px;color:var(--muted)}
+details.raw pre{white-space:pre-wrap;background:var(--bg);padding:8px;border-radius:8px;max-height:220px;overflow:auto}
+.empty{padding:24px 0;color:var(--muted)}
+.welcome{background:var(--augusta);color:var(--on-augusta);border-radius:14px;padding:22px 18px}
+.welcome h2{color:var(--on-augusta);margin-top:0}
+.welcome p{color:var(--on-augusta-muted)}
+.welcome .btn{background:var(--yellow);border-color:var(--yellow);color:#1B2B23}
+.welcome .btn.sec{background:transparent;color:var(--on-augusta);border-color:var(--on-augusta)}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--augusta);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;font-weight:600}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="18" height="24" viewBox="0 0 22 26" aria-hidden="true"><line x1="4" y1="2" x2="4" y2="24" stroke="var(--green)" stroke-width="2"/><path d="M5 3 L19 7.5 L5 12 Z" fill="var(--yellow)" stroke="var(--green)" stroke-width=".8"/></svg>
+      Il mio golf
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view" id="v-panoramica"><div id="ov-body"></div></section>
+
+  <section class="view" id="v-round" hidden>
+    <h2>Tutti i round</h2>
+    <label class="f" style="margin-bottom:12px">Cerca per campo<input id="rq" type="search" placeholder="Es. Robinie"></label>
+    <div class="tscroll"><table class="t" id="rtable"></table></div>
+    <p class="note">Tocca un round per vedere la scorecard, modificarlo o eliminarlo.</p>
+  </section>
+
+  <section class="view" id="v-aggiungi" hidden>
+    <h2 id="add-title">Aggiungi un round</h2>
+    <div id="shot-area">
+      <p class="lead">Carica lo screenshot della scorecard dall’app Garmin. Se le 18 buche stanno su due schermate, caricale entrambe. La lettura avviene sul telefono: controlla sempre i numeri prima di salvare.</p>
+      <div class="panel">
+        <input type="file" id="shot-input" accept="image/*" multiple hidden>
+        <div class="drop" id="drop" tabindex="0" role="button"><strong>Scegli gli screenshot</strong><br><span class="note">dalla galleria del telefono</span></div>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="row">
+          <button class="btn" id="read-btn" disabled>Leggi gli screenshot</button>
+          <button class="btn sec" id="manual-btn">Inserisci a mano</button>
+        </div>
+        <div class="status" id="shot-status" role="status"></div>
+        <details class="raw" id="raw" hidden><summary>Testo letto dallo screenshot</summary><pre id="raw-text"></pre></details>
+      </div>
+    </div>
+
+    <div class="panel" id="form-panel" style="margin-top:14px" hidden>
+      <div class="fields">
+        <label class="f">Data<input type="date" id="f-date" required></label>
+        <label class="f">Campo<input id="f-course" list="courses" required autocomplete="off"></label>
+        <label class="f">Tee<input id="f-tee" list="tees" autocomplete="off"></label>
+      </div>
+      <datalist id="courses"></datalist><datalist id="tees"></datalist>
+      <input type="file" id="card-input" accept="image/*" hidden>
+      <div class="row" style="margin:0 0 12px"><button class="btn sec" id="card-btn" type="button">Aggiungi la foto della scorecard</button></div>
+      <div class="viewer" id="viewer" hidden>
+        <div class="viewer-img" id="viewer-img"></div>
+        <div class="viewer-bar">
+          <button type="button" id="v-rot" aria-label="Ruota la foto">⟳</button>
+          <button type="button" id="v-out" aria-label="Riduci">−</button>
+          <button type="button" id="v-in" aria-label="Ingrandisci">+</button>
+          <button type="button" id="v-close" aria-label="Chiudi la foto">✕</button>
+        </div>
+      </div>
+      <div class="tscroll">
+        <table class="holes">
+          <thead><tr><th>#</th><th>Par</th><th>Colpi</th><th>Putt</th><th>Passi</th><th>Fairway</th></tr></thead>
+          <tbody id="holes-body"></tbody>
+        </table>
+      </div>
+      <p class="note">Lascia vuoti i colpi delle buche non giocate. Il bordo giallo indica un dato da controllare o completare. <b>Passi</b>: la distanza da cui hai imbucato l’ultimo putt; con 0 putt (approccio imbucato) resta vuoto. Il pallino sotto il numero della buca indica il green in regulation. Per il fairway tocca ← mancato a sinistra, ↑ colpito, → mancato a destra.</p>
+      <div class="row">
+        <button class="btn" id="save-btn">Salva round</button>
+        <button class="btn sec" id="cancel-btn">Annulla</button>
+      </div>
+      <div class="status" id="save-status" role="status"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-dati" hidden>
+    <h2>I tuoi dati</h2>
+    <p class="lead">I round sono salvati solo su questo telefono. Fai un backup ogni tanto, così non li perdi se cambi telefono o cancelli i dati del browser.</p>
+    <div class="panel">
+      <h3>Riepilogo</h3>
+      <dl class="kv" id="data-summary"></dl>
+    </div>
+    <div class="panel">
+      <h3>Backup</h3>
+      <p class="note" id="backup-note"></p>
+      <div class="row">
+        <button class="btn" id="export-btn">Salva backup</button>
+        <button class="btn sec" id="share-btn" hidden>Condividi backup</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Importa</h3>
+      <p class="note">Scegli il file dello storico (storico-golf.json) o un backup fatto con questa app. I round già presenti non vengono duplicati.</p>
+      <input type="file" id="import-input" accept=".json,application/json" hidden>
+      <div class="row"><button class="btn sec" id="import-btn">Scegli il file</button></div>
+      <div class="status" id="import-status" role="status"></div>
+    </div>
+    <div class="panel">
+      <h3>Elimina tutto</h3>
+      <p class="note">Cancella tutti i round da questo telefono. Fai prima un backup.</p>
+      <div class="row"><button class="btn danger" id="wipe-btn">Elimina tutti i round</button></div>
+    </div>
+    <p class="note" style="margin-top:18px">Il mio golf, versione 1. Lettura screenshot con Tesseract (licenza Apache 2.0).</p>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Sezioni">
+  <a href="#panoramica" data-view="panoramica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Panoramica</a>
+  <a href="#round" data-view="round"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Round</a>
+  <a href="#aggiungi" data-view="aggiungi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Aggiungi</a>
+  <a href="#dati" data-view="dati"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Dati</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="ocr.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+function el(tag,props,...kids){
+  const n=document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(v==null||v===false) continue;
+    if(k==='class') n.className=v; else if(k==='text') n.textContent=v;
+    else if(k.startsWith('on')) n.addEventListener(k.slice(2),v);
+    else n.setAttribute(k,v===true?'':v);
+  }
+  for(const c of kids.flat()){ if(c==null||c===false) continue; n.append(c.nodeType?c:document.createTextNode(String(c))); }
+  return n;
+}
+const NS='http://www.w3.org/2000/svg';
+function sv(tag,attrs,...kids){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs||{})) if(v!=null) n.setAttribute(k,v);for(const c of kids.flat()) if(c!=null) n.append(c.nodeType?c:document.createTextNode(String(c)));return n;}
+const nf1=new Intl.NumberFormat('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f1=v=>v==null||isNaN(v)?'–':nf1.format(v);
+const pct=v=>v==null||isNaN(v)?'–':nf1.format(v)+'%';
+const dfmt=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'short',year:'numeric'});
+const dshort=new Intl.DateTimeFormat('it-IT',{day:'2-digit',month:'2-digit',year:'2-digit'});
+const dlong=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const vpTxt=v=>v===0?'E':(v>0?'+'+v:'−'+Math.abs(v));
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2800);}
+function localISO(d){const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
+function setStatus(id,msg,err){const s=$(id);s.textContent=msg||'';s.classList.toggle('err',!!err);}
+
+/* ---------- storage (solo su questo telefono) ---------- */
+const KEY='ilmiogolf.rounds.v1', META='ilmiogolf.meta.v1';
+const Store={
+  load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } },
+  save(list){ localStorage.setItem(KEY,JSON.stringify(list)); },
+  meta(){ try{ return JSON.parse(localStorage.getItem(META)||'{}'); }catch(e){ return {}; } },
+  setMeta(m){ localStorage.setItem(META,JSON.stringify(Object.assign(Store.meta(),m))); }
+};
+let RAW=Store.load();
+function persist(list){
+  try{ Store.save(list); RAW=list; refresh(); return true; }
+  catch(e){ toast('Memoria del telefono piena: non riesco a salvare.'); return false; }
+}
+async function askPersistence(){ try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){} }
+
+/* ---------- model ---------- */
+const S={rounds:[],period:'all',metric:'score',openRound:null,editId:null};
+function norm(r){
+  const round={id:String(r.id),src:r.src||'',date:new Date(r.date),course:r.course||'Campo senza nome',tee:r.tee||'',rating:r.rating??null,slope:r.slope??null,
+    holes:(Array.isArray(r.holes)?r.holes:[]).map(h=>({n:+h[0],par:+h[1],s:+h[2],p:+h[3],fw:String(h[4]||'U'),ps:(h[5]==null||h[5]==='')?null:+h[5]})).filter(h=>h.n>0&&h.par>0&&h.s>0)};
+  let s=0,par=0,p=0,g=0,fh=0,fo=0;
+  for(const h of round.holes){ s+=h.s; par+=h.par; p+=h.p; h.gir=(h.s-h.p)<=(h.par-2); if(h.gir) g++; if(h.par>=4&&isFw(h.fw)){fo++; if(h.fw==='H') fh++;} }
+  return Object.assign(round,{strokes:s,par,putts:p,gir:g,fh,fo,nh:round.holes.length,vp:s-par,added:round.src!=='garmin-fit'});
+}
+const isFw=f=>f==='H'||f==='M'||f==='L'||f==='R';
+function rebuild(){ S.rounds=RAW.map(norm).filter(r=>r.nh>0&&!isNaN(r.date)).sort((a,b)=>a.date-b.date); }
+function stats(rs){
+  const holes=rs.flatMap(r=>r.holes), r18=rs.filter(r=>r.nh===18);
+  const fwH=holes.filter(h=>h.par>=4&&isFw(h.fw)), girH=holes.filter(h=>h.gir), miss=holes.filter(h=>!h.gir);
+  return {n:rs.length,n18:r18.length,holes:holes.length,score:avg(r18.map(r=>r.strokes)),vp:avg(r18.map(r=>r.vp)),
+    best:r18.length?Math.min(...r18.map(r=>r.strokes)):null,
+    gir:holes.length?girH.length/holes.length*100:null, girRound:holes.length?girH.length/holes.length*18:null,
+    fir:fwH.length?fwH.filter(h=>h.fw==='H').length/fwH.length*100:null,
+    putts:avg(r18.map(r=>r.putts)), puttsGir:avg(girH.map(h=>h.p)),
+    scr:miss.length?miss.filter(h=>h.s<=h.par).length/miss.length*100:null};
+}
+function periodRounds(key){
+  const all=S.rounds;
+  if(key==='all') return all;
+  if(key==='12m'){const c=new Date();c.setFullYear(c.getFullYear()-1);return all.filter(r=>r.date>=c);}
+  if(key==='last20') return all.slice(-20);
+  return all.filter(r=>String(r.date.getFullYear())===key);
+}
+
+/* ---------- scorecard ---------- */
+function mark(h){const d=h.s-h.par,c=d<=-2?'b2':d===-1?'b1':d===1?'o1':d>=2?'o2':'';return el('span',{class:'mk '+c},String(h.s));}
+function fwCell(h){
+  if(h.par<4||h.fw==='N') return el('span',{class:'fw'},'');
+  const m={H:['↑','hit'],L:['←','miss'],R:['→','miss'],M:['✕','miss'],U:['?','']}[h.fw]||['?',''];
+  return el('span',{class:'fw '+m[1]},m[0]);
+}
+function nineTable(holes,label){
+  const tot=k=>holes.reduce((a,h)=>a+h[k],0);
+  const tr=(name,cells,total)=>el('tr',{},el('td',{class:'rowh'},name),cells,el('td',{class:'tot'},total));
+  return el('div',{class:'card-scroll'},el('table',{class:'sc'},
+    el('thead',{},el('tr',{},el('th',{class:'rowh'},'Buca'),holes.map(h=>el('th',{},String(h.n))),el('th',{},label))),
+    el('tbody',{},
+      tr('Par',holes.map(h=>el('td',{},String(h.par))),String(tot('par'))),
+      tr('Colpi',holes.map(h=>el('td',{},mark(h))),String(tot('s'))),
+      tr('Putt',holes.map(h=>el('td',{},String(h.p))),String(tot('p'))),
+      tr('GIR',holes.map(h=>el('td',{},el('span',{class:'dot'+(h.gir?'':' off')}))),String(holes.filter(h=>h.gir).length)),
+      tr('Fairway',holes.map(h=>el('td',{},fwCell(h))),String(holes.filter(h=>h.fw==='H').length)),
+      holes.some(h=>h.ps!=null)?tr('Passi',holes.map(h=>el('td',{class:'ps'},h.ps==null?'':(h.p===0?'◦':String(h.ps)))),''):null)));
+}
+function scorecard(r){
+  const fr=r.holes.filter(h=>h.n<=9), bk=r.holes.filter(h=>h.n>9);
+  return el('div',{},fr.length?nineTable(fr,'Andata'):null,bk.length?nineTable(bk,'Ritorno'):null,
+    el('div',{class:'legend'},
+      el('span',{},el('span',{class:'mk b1'},'3'),'birdie'),el('span',{},el('span',{class:'mk b2'},'3'),'eagle'),
+      el('span',{},el('span',{class:'mk o1'},'5'),'bogey'),el('span',{},el('span',{class:'mk o2'},'6'),'doppio o peggio'),
+      el('span',{},el('span',{class:'dot'}),'green in regolazione'),el('span',{},el('span',{class:'fw hit'},'↑'),'fairway colpito')));
+}
+
+/* ---------- panoramica ---------- */
+function statTile(k,v,s,d,lowerBetter,unit){
+  let delta=null;
+  if(d!=null&&!isNaN(d)&&Math.abs(d)>=0.05){const good=lowerBetter?d<0:d>0;delta=el('span',{class:'delta '+(good?'good':'bad')},(d>0?'+':'−')+nf1.format(Math.abs(d))+(unit||''));}
+  return el('div',{class:'stat'},el('div',{class:'k'},k),el('div',{class:'v'},v,delta),el('div',{class:'s'},s));
+}
+function renderOverview(){
+  const box=$('#ov-body'); box.replaceChildren();
+  if(!S.rounds.length){
+    box.append(el('div',{class:'welcome'},el('h2',{},'Benvenuto'),
+      el('p',{},'Per iniziare importa il tuo storico: il file storico-golf.json con i round già scaricati dal Garmin. Oppure aggiungi subito un round nuovo.'),
+      el('div',{class:'row'},el('a',{href:'#dati',class:'btn'},'Importa lo storico'),el('a',{href:'#aggiungi',class:'btn sec'},'Aggiungi un round'))));
+    return;
+  }
+  // Ultimi 20 round da 18 buche, confrontati con i 20 precedenti
+  const r18=S.rounds.filter(r=>r.nh===18), cur=r18.slice(-20), prev=r18.slice(-40,-20);
+  const a=stats(cur), b=prev.length>=10?stats(prev):null;
+  const cell=(k,v,d,lowerBetter,unit,cls)=>{
+    let dl=null;
+    if(b&&d!=null&&!isNaN(d)){
+      if(Math.abs(d)<0.05) dl=el('div',{class:'bd'},'come prima');
+      else{const good=lowerBetter?d<0:d>0; dl=el('div',{class:'bd '+(good?'up':'down')},(good?'▲ ':'▼ ')+(d>0?'+':'−')+nf1.format(Math.abs(d))+(unit||''));}
+    }
+    return el('div',{class:cls||''},el('div',{class:'bk'},k),el('div',{class:'bv'},v),dl);
+  };
+  const band=el('div',{class:'hero-band'},
+    el('div',{class:'hero-date'},cur.length?'Dal '+dfmt.format(cur[0].date)+' al '+dfmt.format(cur[cur.length-1].date):''),
+    el('div',{class:'hero-title'},cur.length>=20?'Gli ultimi 20 round':(cur.length?'Gli ultimi '+cur.length+' round':'Nessun round da 18 buche')),
+    el('div',{class:'hero-sub'},b?'Le frecce confrontano con i 20 round precedenti. Solo round da 18 buche.':'Solo round da 18 buche.'));
+  if(cur.length){
+    band.append(el('div',{class:'board board-20'},
+      cell('Score medio',f1(a.score),b&&a.score-b.score,true,'','w3'),
+      cell('Miglior score',String(a.best),b&&a.best-b.best,true,'','w3'),
+      cell('Green in regulation',pct(a.gir),b&&a.gir-b.gir,false,' pt','w2'),
+      cell('Fairway in regulation',pct(a.fir),b&&a.fir-b.fir,false,' pt','w2'),
+      cell('Putt medi',f1(a.putts),b&&a.putts-b.putts,true,'','w2')));
+  }
+  box.append(el('div',{class:'hero'},band));
+
+  const years=[...new Set(S.rounds.map(r=>String(r.date.getFullYear())))];
+  const opts=[['all','Tutto'],['12m','Ultimi 12 mesi'],...years.map(y=>[y,y])];
+  if(!opts.some(o=>o[0]===S.period)) S.period='all';
+  box.append(el('h2',{},'Le tue statistiche'),
+    el('div',{class:'filters',role:'group','aria-label':'Periodo'},opts.map(([k,l])=>el('button',{class:'chip','aria-pressed':String(S.period===k),onclick:()=>{S.period=k;renderOverview();}},l))));
+  const rs=periodRounds(S.period), st=stats(rs), all=stats(S.rounds), cmp=S.period!=='all';
+  const dd=(a,b)=>cmp&&a!=null&&b!=null?a-b:null;
+  box.append(el('div',{class:'stats'},
+    statTile('Media 18 buche',f1(st.score),st.n18?(st.vp>=0?'+':'')+f1(st.vp)+' sul par, migliore '+st.best:'nessun 18 buche',dd(st.score,all.score),true),
+    statTile('Green in regolazione',pct(st.gir),f1(st.girRound)+' a round',dd(st.gir,all.gir),false,' pt'),
+    statTile('Fairway colpiti',pct(st.fir),'su par 4 e par 5',dd(st.fir,all.fir),false,' pt'),
+    statTile('Putt a round',f1(st.putts),f1(st.puttsGir)+' sui green in regolazione',dd(st.putts,all.putts),true),
+    statTile('Scrambling',pct(st.scr),'par salvati senza green',dd(st.scr,all.scr),false,' pt'),
+    statTile('Round',String(st.n),st.holes+' buche giocate',null)));
+  if(cmp) box.append(el('p',{class:'note'},'I numeri colorati confrontano il periodo con tutto lo storico.'));
+
+  box.append(puttSection(rs));
+  box.append(el('h2',{},'Andamento'));
+  const metrics=[['score','Punteggio'],['gir','GIR'],['fir','Fairway'],['putts','Putt'],['leave','Primo putt']];
+  box.append(el('div',{class:'filters',role:'group','aria-label':'Dato del grafico'},metrics.map(([k,l])=>el('button',{class:'chip','aria-pressed':String(S.metric===k),onclick:()=>{S.metric=k;renderOverview();}},l))));
+  box.append(chart(rs));
+
+  box.append(el('h2',{},'Per tipo di buca'));
+  const holes=rs.flatMap(r=>r.holes);
+  const rows=[3,4,5].map(p=>{const hs=holes.filter(h=>h.par===p); if(!hs.length) return null;
+    const fw=hs.filter(h=>isFw(h.fw)), miss=hs.filter(h=>!h.gir), m=avg(hs.map(h=>h.s-h.par));
+    return el('tr',{},el('td',{class:'name'},'Par '+p),el('td',{},String(hs.length)),el('td',{class:'num'+(m<0?' under':'')},(m>=0?'+':'')+nf1.format(m)),el('td',{},pct(hs.filter(h=>h.gir).length/hs.length*100)),
+      el('td',{},p===3?'–':pct(fw.length?fw.filter(h=>h.fw==='H').length/fw.length*100:null)),el('td',{},pct(miss.length?miss.filter(h=>h.s<=h.par).length/miss.length*100:null)));});
+  box.append(el('div',{class:'tscroll'},el('table',{class:'t'},el('thead',{},el('tr',{},['','Buche','Sul par','GIR','Fairway','Scrambling'].map(h=>el('th',{},h)))),el('tbody',{},rows))));
+
+  box.append(el('h2',{},'Per campo'));
+  const byC=new Map(); for(const r of rs){ if(!byC.has(r.course)) byC.set(r.course,[]); byC.get(r.course).push(r); }
+  const cRows=[...byC.entries()].sort((a,b)=>b[1].length-a[1].length).map(([c,l])=>{const s=stats(l);
+    return el('tr',{},el('td',{class:'name'},c),el('td',{},String(l.length)),el('td',{class:'num'},f1(s.score)),el('td',{},s.best!=null?String(s.best):'–'),el('td',{},pct(s.gir)),el('td',{},pct(s.fir)),el('td',{},f1(s.putts)));});
+  box.append(el('div',{class:'tscroll'},el('table',{class:'t'},el('thead',{},el('tr',{},['Campo','Round','Media','Migliore','GIR','Fairway','Putt'].map(h=>el('th',{class:h==='Campo'?'l':null},h)))),el('tbody',{},cRows))),
+    el('p',{class:'note'},'Media, migliore e putt contano solo i round da 18 buche. GIR e fairway contano tutte le buche giocate.'));
+}
+function puttSection(rs){
+  const wrap=el('div',{}), BANDS=[[1,1,'1'],[2,3,'2-3'],[4,6,'4-6'],[7,999,'7+']];
+  wrap.append(el('h2',{},'Putt e distanza'));
+  const rounds=rs.filter(r=>r.holes.some(h=>h.ps!=null));
+  if(!rounds.length){ wrap.append(el('p',{class:'note'},'Qui vedrai i putt incrociati con la distanza da cui imbuchi. Quando aggiungi un round, compila la colonna Passi.')); return wrap; }
+  const all=rounds.flatMap(r=>r.holes), ok=all.filter(h=>h.ps!=null&&h.p>=1);
+  const one=ok.filter(h=>h.p===1), two=ok.filter(h=>h.p===2), three=ok.filter(h=>h.p>=3);
+  const ps=a=>a.map(h=>h.ps);
+  const three18=all.length?all.filter(h=>h.p>=3).length/all.length*18:null, chips=all.filter(h=>h.p===0).length;
+  const tile=(k,v,sub)=>el('div',{class:'stat'},el('div',{class:'k'},k),el('div',{class:'v'},v),el('div',{class:'s'},sub));
+  wrap.append(el('div',{class:'stats'},
+    tile('Primo putt lasciato a',two.length?f1(avg(ps(two)))+' passi':'–',two.length?pct(two.filter(h=>h.ps<=1).length/two.length*100)+' entro 1 passo, su '+two.length+' buche con 2 putt':'nessuna buca con 2 putt'),
+    tile('Imbucati al primo putt',one.length?f1(avg(ps(one)))+' passi':'–',one.length?'il più lungo da '+Math.max(...ps(one))+' passi, '+one.length+' buche':'nessuna buca con 1 putt'),
+    tile('3 putt ogni 18 buche',f1(three18),three.length?'ultimo putt medio da '+f1(avg(ps(three)))+' passi':'nessun 3 putt'),
+    tile('Approcci imbucati',String(chips),'buche chiuse con 0 putt')));
+  const cell=(list,lo,hi)=>{const n=list.filter(h=>h.ps>=lo&&h.ps<=hi).length; return el('td',{class:'mx'},el('div',{class:'mxp'},list.length?Math.round(n/list.length*100)+'%':'–'),el('div',{class:'mxn'},n?String(n):''));};
+  wrap.append(el('h3',{class:'sub'},'Da quanti passi imbuchi, per numero di putt'),
+    el('div',{class:'tscroll'},el('table',{class:'t mxt'},
+      el('thead',{},el('tr',{},el('th',{class:'l'},'Passi →'),BANDS.map(b=>el('th',{},b[2])))),
+      el('tbody',{},[['1 putt',one],['2 putt',two],['3+ putt',three]].map(([l,list])=>el('tr',{},el('td',{class:'name mxl'},l,el('div',{class:'mxn'},list.length+(list.length===1?' buca':' buche'))),BANDS.map(b=>cell(list,b[0],b[1]))))))),
+    el('p',{class:'note'},'Ogni riga somma al 100%; sotto la percentuale c’è il numero di buche. Con 1 putt i passi sono la lunghezza del putt imbucato. Con 2 putt dicono quanto il primo putt ha lasciato la palla vicino alla buca: più passi, peggio è stato tirato il primo. Dati da '+rounds.length+' round, dal '+dfmt.format(rounds[0].date)+'.'));
+  return wrap;
+}
+function chart(rs){
+  const m=S.metric, pts=[];
+  for(const r of rs){let v=null;
+    if(m==='score'&&r.nh===18) v=r.strokes; else if(m==='putts'&&r.nh===18) v=r.putts;
+    else if(m==='gir'&&r.nh>=9) v=r.gir/r.nh*100; else if(m==='fir'&&r.fo>=5) v=r.fh/r.fo*100;
+    else if(m==='leave'){ const t=r.holes.filter(h=>h.p===2&&h.ps!=null); if(t.length>=3) v=avg(t.map(h=>h.ps)); }
+    if(v!=null) pts.push({v,r});}
+  const box=el('div',{class:'chart-box'});
+  if(pts.length<2){box.append(el('p',{class:'note'},m==='leave'?'Servono almeno due round con i passi inseriti per questo grafico.':'Servono almeno due round per il grafico.'));return box;}
+  const W=420,H=230,L=34,R=8,T=10,B=24;
+  const vals=pts.map(p=>p.v); let lo=Math.min(...vals),hi=Math.max(...vals); const pad=(hi-lo)*0.08||2; lo-=pad; hi+=pad;
+  const x=i=>L+i*(W-L-R)/(pts.length-1), y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
+  const g=sv('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Andamento per round con media mobile'});
+  const raw=(hi-lo)/4,p10=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(k=>k*p10).find(k=>k>=raw);
+  for(let t=Math.ceil(lo/step)*step;t<=hi;t+=step){g.append(sv('line',{x1:L,x2:W-R,y1:y(t),y2:y(t),class:'grid'}));
+    g.append(sv('text',{x:L-6,y:y(t)+4,'text-anchor':'end',class:'ax'},(m==='gir'||m==='fir')?Math.round(t)+'%':String(Math.round(t*10)/10).replace('.',',')));}
+  let prev=null; pts.forEach((p,i)=>{const yr=p.r.date.getFullYear(); if(yr!==prev){ if(prev!==null) g.append(sv('line',{x1:x(i),x2:x(i),y1:T,y2:H-B,class:'yr'})); g.append(sv('text',{x:x(i)+(prev===null?0:4),y:H-6,class:'ax'},String(yr))); prev=yr; }});
+  pts.forEach((p,i)=>g.append(sv('circle',{cx:x(i),cy:y(p.v),r:2.2,class:'pt'})));
+  const N=Math.min(10,pts.length); let d='';
+  pts.forEach((p,i)=>{ if(i<N-1) return; const a=avg(pts.slice(i-N+1,i+1).map(q=>q.v)); d+=(d?'L':'M')+x(i).toFixed(1)+' '+y(a).toFixed(1); });
+  if(d) g.append(sv('path',{d,class:'roll'}));
+  const msg=m==='leave'?'Passi medi lasciati dal primo putt nelle buche con 2 putt. Più in basso è meglio.':((m==='score'||m==='putts')?'Più in basso è meglio. Solo round da 18 buche.':'Più in alto è meglio.');
+  box.append(g, el('p',{class:'note',style:'margin:6px 0 4px'},'Ogni punto è un round, la linea è la media degli ultimi '+N+'. '+msg));
+  return box;
+}
+
+/* ---------- round ---------- */
+function renderRounds(){
+  const t=$('#rtable'); t.replaceChildren();
+  const q=$('#rq').value.trim().toLowerCase();
+  const list=S.rounds.filter(r=>!q||r.course.toLowerCase().includes(q)).slice().reverse();
+  t.append(el('thead',{},el('tr',{},['Data','Campo','Colpi','Par','GIR','Putt'].map(h=>el('th',{class:h==='Campo'?'l':null},h)))));
+  const tb=el('tbody',{});
+  if(!list.length) tb.append(el('tr',{},el('td',{colspan:'6',class:'empty'},S.rounds.length?'Nessun round per questa ricerca.':'Non ci sono ancora round salvati.')));
+  for(const r of list){
+    const open=S.openRound===r.id;
+    const row=el('tr',{class:'rrow',tabindex:'0','aria-expanded':String(open)},
+      el('td',{},dshort.format(r.date)),
+      el('td',{class:'name'},r.course,r.nh<18?el('span',{class:'note'},' ('+r.nh+' buche)'):null,r.added?el('span',{class:'tag'},'aggiunto'):null),
+      el('td',{class:'num'},String(r.strokes)),el('td',{class:'num'+(r.vp<0?' under':'')},vpTxt(r.vp)),el('td',{},String(r.gir)),el('td',{},String(r.putts)));
+    const toggle=()=>{S.openRound=open?null:r.id;renderRounds();};
+    row.addEventListener('click',toggle);
+    row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+    tb.append(row);
+    if(open) tb.append(el('tr',{class:'detail'},el('td',{colspan:'6'},
+      el('div',{class:'note',style:'margin-bottom:6px'},dlong.format(r.date)+(r.tee?', tee '+r.tee:'')+(r.fo?', fairway '+r.fh+'/'+r.fo:'')),
+      scorecard(r),
+      el('div',{class:'row'},el('button',{class:'btn sec',onclick:e=>{e.stopPropagation();editRound(r);}},'Modifica'),
+        el('button',{class:'btn danger',onclick:e=>{e.stopPropagation();deleteRound(r);}},'Elimina')))));
+  }
+  t.append(tb);
+}
+function deleteRound(r){
+  if(!confirm('Eliminare il round del '+dfmt.format(r.date)+' a '+r.course+'? Non si può annullare.')) return;
+  if(persist(RAW.filter(x=>String(x.id)!==r.id))){ S.openRound=null; toast('Round eliminato'); }
+}
+function editRound(r){
+  S.editId=r.id;
+  openForm({date:localISO(r.date),course:r.course,tee:r.tee,holes:r.holes.map(h=>({hole:h.n,par:h.par,strokes:h.s,putts:h.p,fw:h.fw,passi:h.ps}))});
+  location.hash='#aggiungi';
+}
+
+/* ---------- aggiungi: OCR ---------- */
+let files=[], worker=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.append(s);});}
+async function getWorker(onMsg){
+  if(worker) return worker;
+  if(!window.Tesseract) await loadScript('vendor/tesseract/tesseract.min.js');
+  const base=new URL('vendor/tesseract/',location.href).href;
+  worker=await Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base+'core',langPath:base+'lang',gzip:true,workerBlobURL:false,
+    logger:m=>{ if(onMsg&&m.status==='recognizing text') onMsg(Math.round(m.progress*100)); }});
+  await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  return worker;
+}
+function loadImage(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const i=new Image();i.onload=()=>res({img:i,url:fr.result});i.onerror=rej;i.src=fr.result;};fr.onerror=rej;fr.readAsDataURL(file);});}
+function prepCanvas(img,mode){
+  const minW=1400,maxW=2200; let k=1;
+  if(img.naturalWidth<minW) k=minW/img.naturalWidth; if(img.naturalWidth*k>maxW) k=maxW/img.naturalWidth;
+  const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+  const ctx=c.getContext('2d',{willReadFrequently:true}); ctx.drawImage(img,0,0,c.width,c.height);
+  const d=ctx.getImageData(0,0,c.width,c.height), a=d.data; let sum=0;
+  for(let i=0;i<a.length;i+=4){const g=0.299*a[i]+0.587*a[i+1]+0.114*a[i+2];a[i]=g;sum+=g;}
+  const dark=sum/(a.length/4)<128;
+  for(let i=0;i<a.length;i+=4){let g=a[i]; if(dark) g=255-g; if(mode==='bin') g=g>165?255:0; else g=Math.max(0,Math.min(255,(g-40)*1.35)); a[i]=a[i+1]=a[i+2]=g;}
+  ctx.putImageData(d,0,0); return c;
+}
+async function addFiles(list){
+  const imgs=[...list].filter(f=>f.type.startsWith('image/'));
+  if(!imgs.length){setStatus('#shot-status','Scegli un’immagine.',true);return;}
+  setStatus('#shot-status','');
+  for(const f of imgs){ try{ files.push(await loadImage(f)); }catch(e){ setStatus('#shot-status','Non riesco ad aprire '+f.name+'.',true); } }
+  if(files.length>4){ files=files.slice(-4); setStatus('#shot-status','Tengo solo gli ultimi 4 screenshot.'); }
+  renderThumbs();
+}
+function renderThumbs(){
+  const th=$('#thumbs'); th.replaceChildren(...files.map((f,i)=>el('img',{src:f.url,alt:'Screenshot '+(i+1)})));
+  if(files.length) th.append(el('button',{class:'btn sec',onclick:()=>{files=[];renderThumbs();}},'Rimuovi'));
+  $('#read-btn').disabled=!files.length;
+}
+async function ocrPass(w,mode,progress){
+  let lines=[], text='', y=0;
+  for(let i=0;i<files.length;i++){
+    const c=prepCanvas(files[i].img,mode);
+    progress(i);
+    const r=await w.recognize(c,{},{blocks:true,text:true});
+    lines=lines.concat(GolfOCR.linesFromTesseract(r.data,y)); y+=c.height+200; text+=(text?'\n\n':'')+r.data.text;
+  }
+  const res=GolfOCR.parse(lines,{courses:[...new Set(S.rounds.map(r=>r.course))],tees:[...new Set(S.rounds.map(r=>r.tee).filter(Boolean))]});
+  res.raw=text; return res;
+}
+async function readShots(){
+  if(!files.length) return;
+  $('#read-btn').disabled=true; $('#manual-btn').disabled=true;
+  const say=m=>setStatus('#shot-status',m);
+  try{
+    say('Preparo il lettore. La prima volta può servire qualche secondo…');
+    let cur=0;
+    const w=await getWorker(p=>say('Leggo lo screenshot '+(cur+1)+' di '+files.length+'… '+p+'%'));
+    let res=await ocrPass(w,'gray',i=>{cur=i;});
+    const got=r=>r.holes.filter(h=>h.strokes!=null).length;
+    if(got(res)<9){ say('Riprovo con un’altra impostazione…'); const r2=await ocrPass(w,'bin',i=>{cur=i;}); if(got(r2)>got(res)) res=r2; }
+    $('#raw-text').textContent=res.raw||''; $('#raw').hidden=!res.raw;
+    if(!got(res)){ setStatus('#shot-status','Non ho trovato i punteggi nello screenshot. Puoi inserirli a mano: il testo letto è qui sotto.',true); openForm({date:res.date,course:res.course,tee:res.tee}); return; }
+    openForm(res);
+    setStatus('#shot-status','Ho letto '+got(res)+' buche. Controlla i numeri e completa i fairway prima di salvare.');
+  }catch(e){
+    setStatus('#shot-status','La lettura non è riuscita. Riprova o inserisci i dati a mano.',true);
+  }finally{ $('#read-btn').disabled=!files.length; $('#manual-btn').disabled=false; }
+}
+
+/* ---------- aggiungi: modulo ---------- */
+function knownCourse(name,tee){
+  const n=(name||'').trim().toLowerCase(); if(!n) return null;
+  const same=S.rounds.filter(r=>r.course.toLowerCase()===n); if(!same.length) return null;
+  const t=(tee||'').trim().toLowerCase(), wt=same.filter(r=>r.tee.toLowerCase()===t);
+  const pool=(wt.length?wt:same).slice().reverse(), par={};
+  for(const r of pool) for(const h of r.holes) if(!(h.n in par)) par[h.n]=h.par;
+  return {par,last:pool[0]};
+}
+function holeRow(n,h){
+  const par=el('select',{'aria-label':'Par buca '+n},['','3','4','5'].map(v=>el('option',{value:v},v||'–'))); par.value=h.par?String(h.par):'';
+  const s=el('input',{type:'number',inputmode:'numeric',min:'1',max:'15','aria-label':'Colpi buca '+n}); s.value=h.strokes??'';
+  const p=el('input',{type:'number',inputmode:'numeric',min:'0',max:'10','aria-label':'Putt buca '+n}); p.value=h.putts??'';
+  const ps=el('input',{type:'number',inputmode:'numeric',min:'0',max:'99','aria-label':'Passi da cui hai imbucato, buca '+n,class:'psi'}); ps.value=h.passi??'';
+  let fw=isFw(h.fw)?h.fw:'';
+  const mkB=(v,label,aria,cls)=>el('button',{type:'button','data-v':v,'aria-label':aria,class:cls||''},label);
+  const seg=el('div',{class:'seg',role:'group','aria-label':'Fairway buca '+n},mkB('L','←','Mancato a sinistra','m'),mkB('H','↑','Colpito'),mkB('R','→','Mancato a destra','m'));
+  if(fw==='M') fw='';
+  const g=el('span',{class:'g'});
+  const tr=el('tr',{'data-n':String(n)},el('td',{class:'hn'},String(n),g),el('td',{},par),el('td',{},s),el('td',{},p),el('td',{},ps),el('td',{},seg));
+  tr._fw=()=>fw; tr._ps=()=>ps;
+  const upd=()=>{
+    const pv=+par.value, played=s.value!=='', pp=p.value===''?null:+p.value;
+    seg.querySelectorAll('button').forEach(b=>{b.disabled=pv===3; b.setAttribute('aria-pressed',String(b.dataset.v===fw&&pv!==3));});
+    par.classList.toggle('missing',played&&!pv); p.classList.toggle('missing',played&&pp==null);
+    seg.classList.toggle('missing',played&&pv>=4&&!fw);
+    g.replaceChildren(played&&pv&&pp!=null?el('span',{class:'dot'+((+s.value-pp)<=(pv-2)?'':' off'),title:'Green in regulation'}):'');
+    ps.disabled=pp===0; if(pp===0) ps.value=''; ps.placeholder=pp===0?'–':'';
+  };
+  seg.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b||b.disabled) return; fw=fw===b.dataset.v?'':b.dataset.v; upd();});
+  [par,s,p,ps].forEach(x=>x.addEventListener('input',upd)); upd();
+  return tr;
+}
+function openForm(data){
+  data=data||{};
+  const byN={}; (data.holes||[]).forEach((h,i)=>{const n=+h.hole||i+1; byN[n]={par:+h.par||null,strokes:h.strokes??null,putts:h.putts??null,fw:h.fw||'',passi:h.passi??null};});
+  $('#f-date').value=/^\d{4}-\d{2}-\d{2}$/.test(data.date||'')?data.date:localISO(new Date());
+  $('#f-course').value=data.course||''; $('#f-tee').value=data.tee||'';
+  const kc=knownCourse(data.course,data.tee), tb=$('#holes-body'); tb.replaceChildren();
+  for(let n=1;n<=18;n++){const h=byN[n]||{}; if(!h.par&&kc&&kc.par[n]) h.par=kc.par[n]; tb.append(holeRow(n,h));}
+  $('#form-panel').hidden=false; $('#shot-area').hidden=!!S.editId;
+  $('#add-title').textContent=S.editId?'Modifica il round':'Aggiungi un round';
+  setStatus('#save-status','');
+  setTimeout(()=>$('#form-panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),50);
+}
+function fillParFromCourse(){
+  const kc=knownCourse($('#f-course').value,$('#f-tee').value); if(!kc) return;
+  for(const tr of $('#holes-body').children){const n=+tr.dataset.n,sel=tr.querySelector('select'); if(!sel.value&&kc.par[n]){sel.value=String(kc.par[n]);sel.dispatchEvent(new Event('input'));}}
+}
+function saveRound(){
+  const date=$('#f-date').value, course=$('#f-course').value.trim(), tee=$('#f-tee').value.trim();
+  if(!date) return setStatus('#save-status','Inserisci la data del round.',true);
+  if(!course) return setStatus('#save-status','Inserisci il nome del campo.',true);
+  const holes=[];
+  for(const tr of $('#holes-body').children){
+    const par=tr.querySelector('select'), [s,p]=tr.querySelectorAll('input'), n=+tr.dataset.n;
+    if(s.value==='') continue;
+    const pv=+par.value, sv_=+s.value, pp=p.value===''?NaN:+p.value;
+    if(!pv) return setStatus('#save-status','Manca il par della buca '+n+'.',true);
+    if(!(sv_>=1)) return setStatus('#save-status','I colpi della buca '+n+' non sono validi.',true);
+    if(isNaN(pp)||pp<0) return setStatus('#save-status','Mancano i putt della buca '+n+'.',true);
+    if(pp>sv_) return setStatus('#save-status','Alla buca '+n+' i putt sono più dei colpi.',true);
+    const pv2=tr._ps().value===''?null:+tr._ps().value;
+    if(pv2!=null&&(!(pv2>=0)||pv2>99||pv2!==Math.round(pv2))) return setStatus('#save-status','I passi della buca '+n+' non sono validi.',true);
+    if(pv2===0&&pp>0) return setStatus('#save-status','Alla buca '+n+' hai scritto 0 passi: se hai imbucato da fuori green, metti 0 putt.',true);
+    const row=[n,pv,sv_,pp,pv===3?'N':(tr._fw()||'U')]; if(pp>0&&pv2!=null) row.push(pv2);
+    holes.push(row);
+  }
+  if(holes.length<9) return setStatus('#save-status','Inserisci almeno 9 buche con i colpi.',true);
+  const d=new Date(date+'T12:00:00');
+  const dup=S.rounds.find(r=>r.id!==S.editId&&localISO(r.date)===date&&r.course.toLowerCase()===course.toLowerCase());
+  if(dup&&!confirm('Hai già un round del '+dfmt.format(d)+' a '+course+'. Salvarlo comunque?')) return;
+  const kc=knownCourse(course,tee), sameTee=kc&&kc.last.tee.toLowerCase()===tee.toLowerCase();
+  let list;
+  if(S.editId){
+    list=RAW.map(x=>String(x.id)===S.editId?Object.assign({},x,{date:localISO(new Date(x.date))===date?x.date:d.toISOString(),course,tee,holes,editedAt:new Date().toISOString()}):x);
+  }else{
+    list=RAW.concat([{id:'r'+Date.now(),date:d.toISOString(),course,tee,rating:sameTee?kc.last.rating:null,slope:sameTee?kc.last.slope:null,src:files.length?'screenshot':'manuale',holes,createdAt:new Date().toISOString()}]);
+  }
+  if(!persist(list)) return;
+  askPersistence();
+  const wasEdit=!!S.editId; resetAdd(); toast(wasEdit?'Round modificato':'Round salvato'); location.hash=wasEdit?'#round':'#panoramica';
+}
+function resetAdd(){ closeCard(); files=[]; renderThumbs(); S.editId=null; $('#form-panel').hidden=true; $('#shot-area').hidden=false; $('#add-title').textContent='Aggiungi un round'; $('#raw').hidden=true; setStatus('#shot-status',''); setStatus('#save-status',''); }
+
+/* ---------- foto della scorecard (solo da guardare, non viene salvata) ---------- */
+const card={base:null,rot:0,zoom:1};
+async function loadCard(file){
+  try{
+    const {img}=await loadImage(file);
+    const k=Math.min(1,3000/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    card.base=c; card.rot=img.naturalHeight>img.naturalWidth?270:0; card.zoom=1;
+    renderCard(); $('#viewer').hidden=false; $('#card-btn').textContent='Cambia la foto della scorecard';
+  }catch(e){ setStatus('#save-status','Non riesco ad aprire la foto.',true); }
+}
+function renderCard(){
+  const b=card.base; if(!b) return;
+  const r=((card.rot%360)+360)%360, side=r%180!==0;
+  const c=document.createElement('canvas'); c.width=side?b.height:b.width; c.height=side?b.width:b.height;
+  const ctx=c.getContext('2d'); ctx.translate(c.width/2,c.height/2); ctx.rotate(r*Math.PI/180); ctx.drawImage(b,-b.width/2,-b.height/2);
+  const img=el('img',{src:c.toDataURL('image/jpeg',0.85),alt:'Foto della scorecard'}); img.style.width=(card.zoom*100)+'%';
+  $('#viewer-img').replaceChildren(img);
+}
+function zoomCard(f){
+  const box=$('#viewer-img'), img=box.querySelector('img'); if(!img) return;
+  const cx=(box.scrollLeft+box.clientWidth/2)/box.scrollWidth, cy=(box.scrollTop+box.clientHeight/2)/box.scrollHeight;
+  card.zoom=Math.max(1,Math.min(6,card.zoom*f)); img.style.width=(card.zoom*100)+'%';
+  box.scrollLeft=cx*box.scrollWidth-box.clientWidth/2; box.scrollTop=cy*box.scrollHeight-box.clientHeight/2;
+}
+function closeCard(){ card.base=null; $('#viewer').hidden=true; $('#viewer-img').replaceChildren(); $('#card-btn').textContent='Aggiungi la foto della scorecard'; }
+
+/* ---------- dati ---------- */
+function renderData(){
+  const s=$('#data-summary'); s.replaceChildren();
+  const add=(k,v)=>s.append(el('dt',{},k),el('dd',{},v));
+  add('Round salvati',String(S.rounds.length));
+  if(S.rounds.length){ add('Dal',dfmt.format(S.rounds[0].date)); add('Al',dfmt.format(S.rounds[S.rounds.length-1].date)); add('Aggiunti a mano o da screenshot',String(S.rounds.filter(r=>r.added).length)); }
+  const m=Store.meta();
+  $('#backup-note').textContent=m.lastBackup?'Ultimo backup: '+dfmt.format(new Date(m.lastBackup))+'.':'Non hai ancora fatto un backup.';
+  try{ const f=new File(['{}'],'x.json',{type:'application/json'}); $('#share-btn').hidden=!(navigator.canShare&&navigator.canShare({files:[f]})); }catch(e){ $('#share-btn').hidden=true; }
+}
+function backupFile(){
+  const body=JSON.stringify({app:'il-mio-golf',version:1,exportedAt:new Date().toISOString(),rounds:RAW});
+  return new File([body],'golf-backup-'+localISO(new Date())+'.json',{type:'application/json'});
+}
+function exportBackup(){
+  const f=backupFile(), url=URL.createObjectURL(f), a=el('a',{href:url,download:f.name});
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  Store.setMeta({lastBackup:new Date().toISOString()}); renderData(); toast('Backup salvato nei download');
+}
+async function shareBackup(){
+  try{ await navigator.share({files:[backupFile()],title:'Backup Il mio golf'}); Store.setMeta({lastBackup:new Date().toISOString()}); renderData(); }
+  catch(e){ if(e&&e.name!=='AbortError') toast('Condivisione non riuscita. Usa Salva backup.'); }
+}
+async function importFile(file){
+  setStatus('#import-status','Leggo il file…');
+  try{
+    const data=JSON.parse(await file.text());
+    const incoming=Array.isArray(data)?data:(Array.isArray(data.rounds)?data.rounds:null);
+    if(!incoming) throw new Error('formato');
+    const ok=incoming.filter(r=>r&&r.id!=null&&r.date&&Array.isArray(r.holes)&&r.holes.length);
+    const have=new Set(RAW.map(r=>String(r.id)));
+    const fresh=ok.filter(r=>!have.has(String(r.id))).map(r=>Object.assign({},r,{id:String(r.id)}));
+    if(!fresh.length){ setStatus('#import-status','Nessun round nuovo: sono già tutti presenti.'); return; }
+    if(persist(RAW.concat(fresh))){ askPersistence(); setStatus('#import-status','Importati '+fresh.length+' round.'); }
+  }catch(e){ setStatus('#import-status','Questo file non contiene round validi. Scegli storico-golf.json o un backup di questa app.',true); }
+}
+function wipe(){
+  if(!S.rounds.length) return;
+  if(!confirm('Eliminare tutti i '+S.rounds.length+' round da questo telefono? Non si può annullare.')) return;
+  if(persist([])) toast('Tutti i round sono stati eliminati');
+}
+
+/* ---------- routing ---------- */
+const VIEWS=['panoramica','round','aggiungi','dati'];
+function route(){
+  let v=(location.hash||'').slice(1); if(!VIEWS.includes(v)) v='panoramica';
+  if(v!=='aggiungi'&&S.editId) resetAdd();
+  VIEWS.forEach(k=>{$('#v-'+k).hidden=k!==v;});
+  document.querySelectorAll('nav.tabs a').forEach(a=>{ if(a.dataset.view===v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  if(v==='dati') renderData();
+}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0);});
+function refresh(){
+  rebuild(); renderOverview(); renderRounds(); renderData();
+  $('#courses').replaceChildren(...[...new Set(S.rounds.map(r=>r.course))].sort().map(c=>el('option',{value:c})));
+  $('#tees').replaceChildren(...[...new Set(S.rounds.map(r=>r.tee).filter(Boolean))].sort().map(c=>el('option',{value:c})));
+}
+
+/* ---------- avvio ---------- */
+$('#rq').addEventListener('input',renderRounds);
+const inp=$('#shot-input');
+$('#drop').addEventListener('click',()=>inp.click());
+$('#drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}});
+inp.addEventListener('change',()=>{addFiles(inp.files);inp.value='';});
+$('#read-btn').addEventListener('click',readShots);
+$('#manual-btn').addEventListener('click',()=>{S.editId=null;openForm({});});
+$('#cancel-btn').addEventListener('click',()=>{const e=!!S.editId;resetAdd();if(e) location.hash='#round';});
+$('#save-btn').addEventListener('click',saveRound);
+$('#card-btn').addEventListener('click',()=>$('#card-input').click());
+$('#card-input').addEventListener('change',e=>{const f=e.target.files[0]; if(f) loadCard(f); e.target.value='';});
+$('#v-rot').addEventListener('click',()=>{card.rot+=90;renderCard();});
+$('#v-in').addEventListener('click',()=>zoomCard(1.5));
+$('#v-out').addEventListener('click',()=>zoomCard(1/1.5));
+$('#v-close').addEventListener('click',closeCard);
+$('#f-course').addEventListener('change',fillParFromCourse);
+$('#f-tee').addEventListener('change',fillParFromCourse);
+$('#export-btn').addEventListener('click',exportBackup);
+$('#share-btn').addEventListener('click',shareBackup);
+$('#import-btn').addEventListener('click',()=>$('#import-input').click());
+$('#import-input').addEventListener('change',e=>{const f=e.target.files[0]; if(f) importFile(f); e.target.value='';});
+$('#wipe-btn').addEventListener('click',wipe);
+window.addEventListener('storage',e=>{ if(e.key===KEY){ RAW=Store.load(); refresh(); } });
+refresh(); route();
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
