@@ -42,7 +42,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:center;min-heig
 .brand{font-family:var(--serif);font-style:normal;font-weight:400;font-size:24px;color:var(--green);display:flex;align-items:center;gap:10px;letter-spacing:.01em}
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+  display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--nav-h);text-decoration:none;color:var(--muted);font-size:13px;font-weight:600}
 nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current="page"]{color:var(--green)}
@@ -148,6 +148,43 @@ table.t td{font-family:var(--body)}
 table.t td.num{font-family:var(--serif);color:var(--green)}
 table.t td.name{white-space:normal;min-width:120px;font-weight:600;text-align:left}
 table.t th.l{text-align:left}
+.sg{padding:12px 14px 10px}
+.sg-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:6px}
+.sg-row{display:grid;grid-template-columns:minmax(120px,1.3fr) 1fr 46px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.sg-n b{display:block;font-family:var(--serif);font-weight:400;font-size:18px;color:var(--green);line-height:1.1}
+.sg-n small{display:block;color:var(--muted);font-size:12px;line-height:1.25}
+.sg-bar{position:relative;height:16px;background:var(--bg);border-radius:8px}
+.sg-bar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted);opacity:.6}
+.sg-bar span{position:absolute;top:0;bottom:0;border-radius:8px}
+.sg-bar .loss{background:var(--red)} .sg-bar .gain{background:var(--green)}
+.sg-v{font-family:var(--serif);font-size:18px;text-align:right;font-variant-numeric:tabular-nums}
+.sg-v.loss{color:var(--red)} .sg-v.gain{color:var(--green)}
+.sg-tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--green);padding-top:8px;margin-top:2px;color:var(--muted);font-weight:600}
+.sg-tot b{font-family:var(--serif);font-weight:400;font-size:22px;color:var(--ink)}
+.dist{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--bg);font-size:12px;font-weight:700;color:var(--surface)}
+.dist span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden}
+.d-u{background:var(--red)} .d-p{background:var(--green)} .d-b{background:var(--muted)} .d-d{background:var(--ink)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.parcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.parcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 8px}
+.parcard.worst{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.parcard .pk{color:var(--muted);font-weight:600;font-size:14px}
+.parcard .pv{font-family:var(--serif);font-size:30px;color:var(--green);line-height:1.15}
+.parcard .pd{font-weight:700;font-size:13px}
+.parcard .ps2{font-size:12px;color:var(--muted);margin:2px 0 8px;min-height:30px}
+.parcard .dist{height:16px;font-size:10px}
+.parcard .pn{font-size:11px;color:var(--muted);margin-top:6px}
+.chart-box .pt.l3{fill:var(--green)} .chart-box .pt.lp{fill:var(--red)}
+.chart-box .roll.l3{stroke:var(--green)} .chart-box .roll.lp{stroke:var(--red)}
+.blk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.blk>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.blk b{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.blk span{display:block;font-family:var(--serif);font-size:22px;color:var(--red);line-height:1.2}
+.blk span.ok{color:var(--green)}
+.blk small{display:block;color:var(--muted);font-size:12px}
+table.t tr.black td{background:var(--red-soft)}
+table.t tr.friend td{background:var(--green-soft)}
+
 table.t tr:last-child td{border-bottom:0}
 table.t tr.rrow{cursor:pointer}
 table.t tr.rrow:active td{background:var(--green-soft)}
@@ -230,6 +267,8 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;font-weight:600}
 <main class="wrap">
   <section class="view" id="v-panoramica"><div id="ov-body"></div></section>
 
+  <section class="view" id="v-analisi" hidden><div id="an-body"></div></section>
+
   <section class="view" id="v-round" hidden>
     <h2>Tutti i round</h2>
     <label class="f" style="margin-bottom:12px">Cerca per campo<input id="rq" type="search" placeholder="Es. Robinie"></label>
@@ -274,11 +313,11 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;font-weight:600}
       </div>
       <div class="tscroll">
         <table class="holes">
-          <thead><tr><th>#</th><th>Par</th><th>Colpi</th><th>Putt</th><th>Passi</th><th>Fairway</th></tr></thead>
+          <thead><tr><th>#</th><th>Par</th><th>Colpi</th><th>Putt</th><th>Passi</th><th>Pen.</th><th>Fairway</th></tr></thead>
           <tbody id="holes-body"></tbody>
         </table>
       </div>
-      <p class="note">Lascia vuoti i colpi delle buche non giocate. Il bordo giallo indica un dato da controllare o completare. <b>Passi</b>: la distanza da cui hai imbucato l’ultimo putt; con 0 putt (approccio imbucato) resta vuoto. Il pallino sotto il numero della buca indica il green in regulation. Per il fairway tocca ← mancato a sinistra, ↑ colpito, → mancato a destra.</p>
+      <p class="note">Lascia vuoti i colpi delle buche non giocate. Il bordo giallo indica un dato da controllare o completare. <b>Passi</b>: la distanza da cui hai imbucato l’ultimo putt; con 0 putt (approccio imbucato) resta vuoto. Il pallino sotto il numero della buca indica il green in regulation. <b>Pen.</b>: i colpi di penalità della buca (acqua, fuori limite, pallina persa); lascia vuoto se non ce ne sono. Per il fairway tocca ← mancato a sinistra, ↑ colpito, → mancato a destra.</p>
       <div class="row">
         <button class="btn" id="save-btn">Salva round</button>
         <button class="btn sec" id="cancel-btn">Annulla</button>
@@ -314,12 +353,13 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;font-weight:600}
       <p class="note">Cancella tutti i round da questo telefono. Fai prima un backup.</p>
       <div class="row"><button class="btn danger" id="wipe-btn">Elimina tutti i round</button></div>
     </div>
-    <p class="note" style="margin-top:18px">Il mio golf, versione 8. Lettura screenshot con Tesseract (licenza Apache 2.0).</p>
+    <p class="note" style="margin-top:18px">Il mio golf, versione 9. Lettura screenshot con Tesseract (licenza Apache 2.0).</p>
   </section>
 </main>
 
 <nav class="tabs" aria-label="Sezioni">
   <a href="#panoramica" data-view="panoramica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Panoramica</a>
+  <a href="#analisi" data-view="analisi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/></svg>Analisi</a>
   <a href="#round" data-view="round"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Round</a>
   <a href="#aggiungi" data-view="aggiungi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Aggiungi</a>
   <a href="#dati" data-view="dati"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Dati</a>
@@ -373,15 +413,16 @@ function persist(list){
 async function askPersistence(){ try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){} }
 
 /* ---------- model ---------- */
-const S={rounds:[],period:'all',metric:'score',openRound:null,editId:null};
+const S={rounds:[],period:'all',metric:'score',ref:'scratch',course:null,openRound:null,editId:null};
 function norm(r){
   const round={id:String(r.id),src:r.src||'',date:new Date(r.date),course:r.course||'Campo senza nome',tee:r.tee||'',rating:r.rating??null,slope:r.slope??null,
-    holes:(Array.isArray(r.holes)?r.holes:[]).map(h=>({n:+h[0],par:+h[1],s:+h[2],p:+h[3],fw:String(h[4]||'U'),ps:(h[5]==null||h[5]==='')?null:+h[5]})).filter(h=>h.n>0&&h.par>0&&h.s>0)};
+    holes:(Array.isArray(r.holes)?r.holes:[]).map(h=>({n:+h[0],par:+h[1],s:+h[2],p:+h[3],fw:String(h[4]||'U'),ps:(h[5]==null||h[5]==='')?null:+h[5],pen:(h[6]==null||h[6]==='')?null:Math.max(0,+h[6])})).filter(h=>h.n>0&&h.par>0&&h.s>0)};
   let s=0,par=0,p=0,g=0,fh=0,fo=0;
   for(const h of round.holes){ s+=h.s; par+=h.par; p+=h.p; h.gir=(h.s-h.p)<=(h.par-2); if(h.gir) g++; if(h.par>=4&&isFw(h.fw)){fo++; if(h.fw==='H') fh++;} }
   const psH=round.holes.filter(h=>h.p>=1);
   const psTot=round.holes.reduce((a,h)=>a+(h.ps||0),0), psAny=round.holes.some(h=>h.ps!=null), psComplete=psH.length>0&&psH.every(h=>h.ps!=null);
-  return Object.assign(round,{psTot,psAny,psComplete,strokes:s,par,putts:p,gir:g,fh,fo,nh:round.holes.length,vp:s-par,added:round.src!=='garmin-fit'});
+  const penKnown=round.holes.some(h=>h.pen!=null), pen=round.holes.reduce((a,h)=>a+(h.pen||0),0);
+  return Object.assign(round,{penKnown,pen,psTot,psAny,psComplete,strokes:s,par,putts:p,gir:g,fh,fo,nh:round.holes.length,vp:s-par,added:round.src!=='garmin-fit'});
 }
 const isFw=f=>f==='H'||f==='M'||f==='L'||f==='R';
 function rebuild(){ S.rounds=RAW.map(norm).filter(r=>r.nh>0&&!isNaN(r.date)).sort((a,b)=>a.date-b.date); }
@@ -492,14 +533,6 @@ function renderOverview(){
   const metrics=[['score','Punteggio'],['gir','GIR'],['fir','Fairway'],['putts','Putt'],['leave','Media passi']];
   box.append(el('div',{class:'filters',role:'group','aria-label':'Dato del grafico'},metrics.map(([k,l])=>el('button',{class:'chip','aria-pressed':String(S.metric===k),onclick:()=>{S.metric=k;renderOverview();}},l))));
   box.append(chart(rs));
-
-  box.append(el('h2',{},'Per tipo di buca'));
-  const holes=rs.flatMap(r=>r.holes);
-  const rows=[3,4,5].map(p=>{const hs=holes.filter(h=>h.par===p); if(!hs.length) return null;
-    const fw=hs.filter(h=>isFw(h.fw)), miss=hs.filter(h=>!h.gir), m=avg(hs.map(h=>h.s-h.par));
-    return el('tr',{},el('td',{class:'name'},'Par '+p),el('td',{},String(hs.length)),el('td',{class:'num'+(m<0?' under':'')},(m>=0?'+':'')+nf1.format(m)),el('td',{},pct(hs.filter(h=>h.gir).length/hs.length*100)),
-      el('td',{},p===3?'–':pct(fw.length?fw.filter(h=>h.fw==='H').length/fw.length*100:null)),el('td',{},pct(miss.length?miss.filter(h=>h.s<=h.par).length/miss.length*100:null)));});
-  box.append(el('div',{class:'tscroll'},el('table',{class:'t'},el('thead',{},el('tr',{},['','Buche','Sul par','GIR','Fairway','Scrambling'].map(h=>el('th',{},h)))),el('tbody',{},rows))));
 
   box.append(el('h2',{},'Per campo'));
   const byC=new Map(); for(const r of rs){ if(!byC.has(r.course)) byC.set(r.course,[]); byC.get(r.course).push(r); }
@@ -695,6 +728,188 @@ function chart(rs){
   return box;
 }
 
+/* ---------- analisi ---------- */
+const SGW={tee:0.3,app:0.5,short:0.6};            // colpi persi stimati per ogni evento mancato
+const REFS={scratch:{label:'Giocatore scratch',fir:62,gir:70,scr:55,putts:30,pen:0.3}};
+function profile(rs){
+  const hs=rs.flatMap(r=>r.holes); if(hs.length<18) return null;
+  const k=18/hs.length, fw=hs.filter(h=>h.par>=4&&isFw(h.fw)), miss=hs.filter(h=>!h.gir);
+  const ph=rs.filter(r=>r.penKnown).flatMap(r=>r.holes);
+  return {n:rs.length,fir:fw.length?fw.filter(h=>h.fw==='H').length/fw.length*100:null,fwn:fw.length*k,
+    gir:hs.filter(h=>h.gir).length/hs.length*100,miss:miss.length*k,
+    scr:miss.length?miss.filter(h=>h.s<=h.par).length/miss.length*100:null,
+    putts:hs.reduce((a,h)=>a+h.p,0)*k,pen:ph.length?ph.reduce((a,h)=>a+(h.pen||0),0)/ph.length*18:null};
+}
+function bestStretch(){
+  const r18=S.rounds.filter(r=>r.nh===18); if(r18.length<25) return null;
+  let bi=0,bv=1e9; for(let i=0;i+20<=r18.length;i++){const v=avg(r18.slice(i,i+20).map(r=>r.strokes)); if(v<bv){bv=v;bi=i;}}
+  return {rs:r18.slice(bi,bi+20),score:bv};
+}
+function lossTxt(v){return (v>0?'+':v<0?'−':'')+nf1.format(Math.abs(v));}
+function dist(parts){
+  const tot=parts.reduce((a,p)=>a+p[1],0)||1;
+  return el('div',{class:'dist',role:'img','aria-label':parts.map(p=>p[2]+' '+Math.round(p[1]/tot*100)+'%').join(', ')},
+    parts.filter(p=>p[1]>0).map(p=>{const q=Math.round(p[1]/tot*100); return el('span',{class:p[0],style:'flex:'+p[1]+' 1 0',title:p[2]+' '+q+'%'},q>=13?q+'%':'');}));
+}
+function distLegend(){return el('div',{class:'legend'},el('span',{},el('i',{class:'sw d-u'}),'birdie o meglio'),el('span',{},el('i',{class:'sw d-p'}),'par'),el('span',{},el('i',{class:'sw d-b'}),'bogey'),el('span',{},el('i',{class:'sw d-d'}),'doppio o peggio'));}
+function periodChips(){
+  const years=[...new Set(S.rounds.map(r=>String(r.date.getFullYear())))];
+  const opts=[['all','Tutto'],['12m','Ultimi 12 mesi'],...years.map(y=>[y,y])];
+  if(!opts.some(o=>o[0]===S.period)) S.period='all';
+  return el('div',{class:'filters',role:'group','aria-label':'Periodo'},opts.map(([k,l])=>el('button',{class:'chip','aria-pressed':String(S.period===k),onclick:()=>{S.period=k;renderOverview();renderAnalisi();}},l)));
+}
+function renderAnalisi(){
+  const box=$('#an-body'); box.replaceChildren();
+  if(!S.rounds.length){ box.append(el('div',{class:'welcome'},el('h2',{},'Analisi'),el('p',{},'Qui troverai dove perdi colpi, lo scrambling, i punteggi per par, le buche nere di ogni campo e l’andamento di penalità e 3 putt. Importa lo storico o aggiungi un round per iniziare.'),el('div',{class:'row'},el('a',{href:'#dati',class:'btn'},'Importa lo storico')))); return; }
+  box.append(el('h2',{style:'margin-top:8px'},'Analisi'),periodChips());
+  const rs=periodRounds(S.period);
+  box.append(sgSection(rs),scrSection(rs),parSection(rs),trendSection(rs),courseSection());
+}
+
+/* 1. Strokes gained semplificato */
+function sgSection(rs){
+  const w=el('div',{}); w.append(el('h2',{},'Dove perdi colpi'));
+  const a=profile(rs);
+  if(!a){ w.append(el('p',{class:'note'},'Servono almeno 18 buche nel periodo scelto.')); return w; }
+  const best=bestStretch(); if(S.ref==='best'&&!best) S.ref='scratch';
+  const opts=[['scratch','Giocatore scratch']].concat(best?[['best','Il mio meglio']]:[]);
+  w.append(el('div',{class:'filters',role:'group','aria-label':'Confronto'},opts.map(([k,l])=>el('button',{class:'chip','aria-pressed':String(S.ref===k),onclick:()=>{S.ref=k;renderAnalisi();}},l))));
+  const R=S.ref==='best'?profile(best.rs):REFS.scratch;
+  const rows=[
+    a.fir!=null&&R.fir!=null?['Tee','Fairway '+Math.round(a.fir)+'% (rif. '+Math.round(R.fir)+'%)',(R.fir-a.fir)/100*a.fwn*SGW.tee]:null,
+    R.gir!=null?['Approccio','Green '+Math.round(a.gir)+'% (rif. '+Math.round(R.gir)+'%)',(R.gir-a.gir)/100*18*SGW.app]:null,
+    a.scr!=null&&R.scr!=null?['Gioco corto','Scrambling '+Math.round(a.scr)+'% (rif. '+Math.round(R.scr)+'%)',(R.scr-a.scr)/100*a.miss*SGW.short]:null,
+    ['Putt','Putt '+f1(a.putts)+' (rif. '+f1(R.putts)+')',a.putts-R.putts],
+    a.pen!=null&&R.pen!=null?['Penalità','Penalità '+f1(a.pen)+' a round (rif. '+f1(R.pen)+')',a.pen-R.pen]:null
+  ].filter(Boolean);
+  const mx=Math.max(1,...rows.map(r=>Math.abs(r[2]))), tot=rows.reduce((s,r)=>s+r[2],0);
+  const worst=rows.slice().sort((x,y)=>y[2]-x[2])[0];
+  const card=el('div',{class:'chart-box sg'});
+  card.append(el('div',{class:'sg-head'},el('span',{},'Colpi persi a round'),el('span',{},'rispetto a: '+(S.ref==='best'?'i tuoi migliori 20 round ('+f1(best.score)+')':'giocatore scratch'))));
+  for(const [name,det,v] of rows){
+    const wdt=Math.min(50,Math.abs(v)/mx*50);
+    card.append(el('div',{class:'sg-row'},
+      el('div',{class:'sg-n'},el('b',{},name),el('small',{},det)),
+      el('div',{class:'sg-bar'},el('span',{class:v>0?'loss':'gain',style:v>0?'left:50%;width:'+wdt+'%':'right:50%;width:'+wdt+'%'})),
+      el('div',{class:'sg-v '+(v>0?'loss':'gain')},lossTxt(v))));
+  }
+  card.append(el('div',{class:'sg-tot'},el('span',{},'Totale stimato'),el('b',{},lossTxt(tot)+' colpi')));
+  w.append(card);
+  w.append(el('p',{class:'note',style:'margin:8px 0 0'},(worst[2]>0.05?'Il punto dove perdi di più è '+worst[0].toLowerCase()+' ('+lossTxt(worst[2])+' colpi a round). ':'Non perdi colpi in nessuna categoria rispetto al riferimento. ')+'Barra a destra = colpi persi, a sinistra = colpi guadagnati. È una stima semplificata: Garmin non registra le distanze dei colpi, quindi ogni fairway mancato vale '+nf1.format(SGW.tee)+' colpi, ogni green mancato '+nf1.format(SGW.app)+', ogni scrambling fallito '+nf1.format(SGW.short)+'; putt e penalità sono contati per intero. Il riferimento scratch è una media indicativa: fairway '+REFS.scratch.fir+'%, green '+REFS.scratch.gir+'%, scrambling '+REFS.scratch.scr+'%, '+REFS.scratch.putts+' putt, '+nf1.format(REFS.scratch.pen)+' penalità a round.'+(rows.some(r=>r[0]==='Penalità')?'':' Le penalità compaiono solo dai round che le hanno registrate.')));
+  return w;
+}
+
+/* 2. Scrambling */
+function scrSection(rs){
+  const w=el('div',{}); w.append(el('h2',{},'Scrambling'));
+  const hs=rs.flatMap(r=>r.holes), miss=hs.filter(h=>!h.gir);
+  if(miss.length<5){ w.append(el('p',{class:'note'},'Servono più buche con il green mancato in questo periodo.')); return w; }
+  const sv_=miss.filter(h=>h.s<=h.par), bg=miss.filter(h=>h.s===h.par+1), dbl=miss.filter(h=>h.s>=h.par+2), k=18/hs.length;
+  w.append(el('div',{class:'stats'},
+    statTile('Scrambling',pct(sv_.length/miss.length*100),'par o meglio dopo un green mancato',null),
+    statTile('Green mancati',f1(miss.length*k),'a round, '+pct(miss.length/hs.length*100)+' delle buche',null),
+    statTile('Par salvati',f1(sv_.length*k),'a round senza il green',null),
+    statTile('Bogey o peggio',f1((bg.length+dbl.length)*k),'a round dopo un green mancato',null)));
+  const box=el('div',{class:'chart-box',style:'margin-top:12px'});
+  box.append(el('h3',{class:'sub',style:'margin:2px 0 8px'},'Come finisce la buca quando manchi il green'),
+    dist([['d-u',miss.filter(h=>h.s<h.par).length,'birdie o meglio'],['d-p',miss.filter(h=>h.s===h.par).length,'par'],['d-b',bg.length,'bogey'],['d-d',dbl.length,'doppio o peggio']]),distLegend());
+  w.append(box);
+  const rows=[3,4,5].map(p=>{const m=miss.filter(h=>h.par===p); if(m.length<3) return null; return el('tr',{},el('td',{class:'name'},'Par '+p),el('td',{},String(m.length)),el('td',{class:'num'},pct(m.filter(h=>h.s<=h.par).length/m.length*100)),el('td',{},pct(m.filter(h=>h.s>=h.par+2).length/m.length*100)));}).filter(Boolean);
+  const yrs=[...new Set(rs.map(r=>r.date.getFullYear()))].sort();
+  const yRows=S.period==='all'?yrs.map(y=>{const m=rs.filter(r=>r.date.getFullYear()===y).flatMap(r=>r.holes).filter(h=>!h.gir); if(m.length<10) return null; return el('tr',{},el('td',{class:'name'},String(y)),el('td',{},String(m.length)),el('td',{class:'num'},pct(m.filter(h=>h.s<=h.par).length/m.length*100)),el('td',{},pct(m.filter(h=>h.s>=h.par+2).length/m.length*100)));}).filter(Boolean):[];
+  const tbl=(first,r)=>el('div',{class:'tscroll',style:'margin-top:12px'},el('table',{class:'t'},el('thead',{},el('tr',{},[first,'Green mancati','Scrambling','Doppio+'].map(h=>el('th',{class:h===first?'l':null},h)))),el('tbody',{},r)));
+  if(rows.length) w.append(tbl('Per par',rows));
+  if(yRows.length>1) w.append(tbl('Per anno',yRows));
+  return w;
+}
+
+/* 3. Score per par */
+function parSection(rs){
+  const w=el('div',{}); w.append(el('h2',{},'Score per par'));
+  const hs=rs.flatMap(r=>r.holes), k=hs.length?18/hs.length:0, cards=[];
+  for(const p of [3,4,5]){
+    const h=hs.filter(x=>x.par===p); if(!h.length) continue;
+    const m=avg(h.map(x=>x.s)), d=m-p, tot=h.reduce((a,x)=>a+x.s-p,0)*k;
+    cards.push({p,m,d,tot,h});
+  }
+  if(!cards.length){ w.append(el('p',{class:'note'},'Nessuna buca in questo periodo.')); return w; }
+  const worst=cards.slice().sort((a,b)=>b.tot-a.tot)[0];
+  w.append(el('div',{class:'parcards'},cards.map(c=>{
+    const h=c.h, n=(f)=>h.filter(f).length;
+    return el('div',{class:'parcard'+(c===worst?' worst':'')},
+      el('div',{class:'pk'},'Par '+c.p),el('div',{class:'pv'},f1(c.m)),
+      el('div',{class:'pd'},(c.d>=0?'+':'−')+nf1.format(Math.abs(c.d))+' a buca'),
+      el('div',{class:'ps2'},lossTxt(c.tot)+' sul par a round'),
+      dist([['d-u',n(x=>x.s<x.par),'birdie o meglio'],['d-p',n(x=>x.s===x.par),'par'],['d-b',n(x=>x.s===x.par+1),'bogey'],['d-d',n(x=>x.s>=x.par+2),'doppio o peggio']]),
+      el('div',{class:'pn'},h.length+' buche · GIR '+pct(n(x=>x.gir)/h.length*100)));
+  })));
+  w.append(distLegend());
+  const per=cards.map(c=>'par '+c.p+' '+lossTxt(c.tot)).join(', ');
+  w.append(el('p',{class:'note',style:'margin:8px 0 0'},'Qui perdi più colpi sui par '+worst.p+' ('+lossTxt(worst.tot)+' a round, contando quante buche di quel tipo giochi in 18). Colpi sul par a round: '+per+'.'));
+  return w;
+}
+
+/* 4. Penalità e 3 putt nel tempo */
+function trendSection(rs){
+  const w=el('div',{}); w.append(el('h2',{},'Penalità e 3 putt'));
+  const rr=rs.filter(r=>r.nh>=9), tp=r=>r.holes.filter(h=>h.p>=3).length*18/r.nh, pe=r=>r.pen*18/r.nh;
+  const pts3=rr.map((r,i)=>({i,v:tp(r),r})), ptsP=rr.map((r,i)=>r.penKnown?{i,v:pe(r),r}:null).filter(Boolean);
+  if(rr.length<3){ w.append(el('p',{class:'note'},'Servono almeno tre round nel periodo scelto.')); return w; }
+  const a3=avg(pts3.map(p=>p.v)), aP=ptsP.length?avg(ptsP.map(p=>p.v)):null;
+  const ex3=avg(rr.map(r=>r.holes.reduce((a,h)=>a+Math.max(0,h.p-2),0)*18/r.nh));
+  w.append(el('div',{class:'stats'},
+    statTile('3 putt',f1(a3),'a round, '+f1(ex3)+' colpi oltre i 2 putt',null),
+    statTile('Penalità',aP==null?'–':f1(aP),aP==null?'nessun round con penalità registrate':'colpi di penalità a round',null)));
+  const W=420,H=230,L=34,R=8,T=10,B=24, n=rr.length, vals=pts3.map(p=>p.v).concat(ptsP.map(p=>p.v));
+  const hi=Math.max(1,Math.ceil(Math.max(...vals)*1.05)), x=i=>L+(n>1?i*(W-L-R)/(n-1):0), y=v=>T+(hi-v)*(H-T-B)/hi;
+  const g=sv('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Andamento dei 3 putt e delle penalità a round'});
+  for(let t=0;t<=hi;t+=hi>6?2:1){g.append(sv('line',{x1:L,x2:W-R,y1:y(t),y2:y(t),class:'grid'}),sv('text',{x:L-6,y:y(t)+4,'text-anchor':'end',class:'ax'},String(t)));}
+  let prev=null; rr.forEach((r,i)=>{const yr=r.date.getFullYear(); if(yr!==prev){ if(prev!==null) g.append(sv('line',{x1:x(i),x2:x(i),y1:T,y2:H-B,class:'yr'})); g.append(sv('text',{x:x(i)+(prev===null?0:4),y:H-6,class:'ax'},String(yr))); prev=yr; }});
+  const line=(pts,cls)=>{
+    pts.forEach(p=>g.append(sv('circle',{cx:x(p.i),cy:y(p.v),r:2,class:'pt '+cls})));
+    const N=Math.min(10,pts.length); let d='';
+    pts.forEach((p,j)=>{ if(j<N-1) return; const m=avg(pts.slice(j-N+1,j+1).map(q=>q.v)); d+=(d?'L':'M')+x(p.i).toFixed(1)+' '+y(m).toFixed(1); });
+    if(d) g.append(sv('path',{d,class:'roll '+cls}));
+  };
+  line(pts3,'l3'); if(ptsP.length>=3) line(ptsP,'lp');
+  const box=el('div',{class:'chart-box',style:'margin-top:12px'});
+  box.append(g,el('div',{class:'legend',style:'margin:4px 0 6px'},el('span',{},el('i',{class:'sw d-p'}),'3 putt a round (sul green)'),el('span',{},el('i',{class:'sw d-u'}),'penalità a round (fuori dal green)')));
+  w.append(box);
+  let msg='Ogni punto è un round, la linea è la media degli ultimi 10. Più in basso è meglio.';
+  if(aP!=null) msg+=' '+(ex3>aP*1.1?'Per ora i colpi persi sul green (3 putt) pesano più delle penalità.':aP>ex3*1.1?'Per ora le penalità pesano più dei 3 putt: i colpi li perdi fuori dal green.':'Penalità e 3 putt pesano più o meno uguale.');
+  w.append(el('p',{class:'note',style:'margin:8px 0 0'},msg));
+  return w;
+}
+
+/* 5. Buca per buca per campo */
+function courseSection(){
+  const w=el('div',{}); w.append(el('h2',{},'Buca per buca'));
+  const by=new Map(); for(const r of S.rounds){ if(!by.has(r.course)) by.set(r.course,[]); by.get(r.course).push(r); }
+  const list=[...by.entries()].filter(([,l])=>l.length>=3).sort((a,b)=>b[1].length-a[1].length);
+  if(!list.length){ w.append(el('p',{class:'note'},'Servono almeno 3 round sullo stesso campo.')); return w; }
+  if(!by.has(S.course)||by.get(S.course).length<3) S.course=list[0][0];
+  w.append(el('div',{class:'filters',role:'group','aria-label':'Campo'},list.map(([c,l])=>el('button',{class:'chip','aria-pressed':String(S.course===c),onclick:()=>{S.course=c;renderAnalisi();}},c+' · '+l.length))));
+  const rs=by.get(S.course), rows=[];
+  for(let n=1;n<=18;n++){
+    const h=rs.map(r=>r.holes.find(x=>x.n===n)).filter(Boolean); if(!h.length) continue;
+    const cnt={}; h.forEach(x=>cnt[x.par]=(cnt[x.par]||0)+1); const par=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+    const hp=h.filter(x=>x.par===par), m=avg(hp.map(x=>x.s)), bg=hp.filter(x=>x.s>=par+1).length/hp.length*100, ok=hp.filter(x=>x.s<=par).length/hp.length*100;
+    rows.push({n,par,g:hp.length,m,d:m-par,bg,ok,min:Math.min(...hp.map(x=>x.s))});
+  }
+  const el3=rows.filter(r=>r.g>=3), bl=el3.slice().sort((a,b)=>b.d-a.d).slice(0,3).filter(r=>r.bg>=40), fr=el3.slice().sort((a,b)=>a.d-b.d).slice(0,3).filter(r=>r.d<0.15);
+  bl.forEach(r=>r.black=true); fr.forEach(r=>r.friend=true);
+  w.append(el('div',{class:'blk'},
+    el('div',{},el('b',{},'Buche nere'),el('span',{},bl.length?bl.map(r=>r.n).join(', '):'nessuna'),el('small',{},'le più care sul par, con bogey o peggio in almeno il 40% dei giri')),
+    el('div',{},el('b',{},'Buche amiche'),el('span',{class:'ok'},fr.length?fr.map(r=>r.n).join(', '):'nessuna'),el('small',{},'le tre dove vai meglio rispetto al par'))));
+  w.append(el('div',{class:'tscroll',style:'margin-top:12px'},el('table',{class:'t'},
+    el('thead',{},el('tr',{},['Buca','Par','Media','Sul par','Bogey+'].map(h=>el('th',{class:h==='Buca'?'l':null},h)))),
+    el('tbody',{},rows.map(r=>el('tr',{class:r.black?'black':r.friend?'friend':''},
+      el('td',{class:'name'},String(r.n)+(r.black?' ●':'')),el('td',{},String(r.par)),el('td',{class:'num'},f1(r.m)),
+      el('td',{class:r.d<-0.049?'under':''},Math.abs(r.d)<0.05?'0,0':(r.d>0?'+':'−')+nf1.format(Math.abs(r.d))),el('td',{},Math.round(r.bg)+'%')))))));
+  w.append(el('p',{class:'note',style:'margin:8px 0 0'},'Sono stati usati tutti i '+rs.length+' round a '+S.course+', senza il filtro del periodo. ● = buca nera; le righe verdi sono le buche amiche. Le buche giocate meno di 3 volte non vengono evidenziate.'));
+  return w;
+}
+
 /* ---------- round ---------- */
 function renderRounds(){
   const t=$('#rtable'); t.replaceChildren();
@@ -727,7 +942,7 @@ function deleteRound(r){
 }
 function editRound(r){
   S.editId=r.id;
-  openForm({date:localISO(r.date),course:r.course,tee:r.tee,holes:r.holes.map(h=>({hole:h.n,par:h.par,strokes:h.s,putts:h.p,fw:h.fw,passi:h.ps}))});
+  openForm({date:localISO(r.date),course:r.course,tee:r.tee,holes:r.holes.map(h=>({hole:h.n,par:h.par,strokes:h.s,putts:h.p,fw:h.fw,passi:h.ps,pen:h.pen}))});
   location.hash='#aggiungi';
 }
 
@@ -892,13 +1107,14 @@ function holeRow(n,h){
   const s=el('input',{type:'number',inputmode:'numeric',min:'1',max:'15','aria-label':'Colpi buca '+n}); s.value=h.strokes??'';
   const p=el('input',{type:'number',inputmode:'numeric',min:'0',max:'10','aria-label':'Putt buca '+n}); p.value=h.putts??'';
   const ps=el('input',{type:'number',inputmode:'numeric',min:'0',max:'99','aria-label':'Passi da cui hai imbucato, buca '+n,class:'psi'}); ps.value=h.passi??'';
+  const pen=el('input',{type:'number',inputmode:'numeric',min:'0',max:'9','aria-label':'Penalità buca '+n,class:'psi'}); pen.value=h.pen||'';
   let fw=isFw(h.fw)?h.fw:'';
   const mkB=(v,label,aria,cls)=>el('button',{type:'button','data-v':v,'aria-label':aria,class:cls||''},label);
   const seg=el('div',{class:'seg',role:'group','aria-label':'Fairway buca '+n},mkB('L','←','Mancato a sinistra','m'),mkB('H','↑','Colpito'),mkB('R','→','Mancato a destra','m'));
   if(fw==='M') fw='';
   const g=el('span',{class:'g'});
-  const tr=el('tr',{'data-n':String(n)},el('td',{class:'hn'},String(n),g),el('td',{},par),el('td',{},s),el('td',{},p),el('td',{},ps),el('td',{},seg));
-  tr._fw=()=>fw; tr._ps=()=>ps;
+  const tr=el('tr',{'data-n':String(n)},el('td',{class:'hn'},String(n),g),el('td',{},par),el('td',{},s),el('td',{},p),el('td',{},ps),el('td',{},pen),el('td',{},seg));
+  tr._fw=()=>fw; tr._ps=()=>ps; tr._pen=()=>pen;
   const upd=()=>{
     const pv=+par.value, played=s.value!=='', pp=p.value===''?null:+p.value;
     seg.querySelectorAll('button').forEach(b=>{b.disabled=pv===3; b.setAttribute('aria-pressed',String(b.dataset.v===fw&&pv!==3));});
@@ -913,7 +1129,7 @@ function holeRow(n,h){
 }
 function openForm(data){
   data=data||{};
-  const byN={}; (data.holes||[]).forEach((h,i)=>{const n=+h.hole||i+1; byN[n]={par:+h.par||null,strokes:h.strokes??null,putts:h.putts??null,fw:h.fw||'',passi:h.passi??null};});
+  const byN={}; (data.holes||[]).forEach((h,i)=>{const n=+h.hole||i+1; byN[n]={par:+h.par||null,strokes:h.strokes??null,putts:h.putts??null,fw:h.fw||'',passi:h.passi??null,pen:h.pen??null};});
   $('#f-date').value=/^\d{4}-\d{2}-\d{2}$/.test(data.date||'')?data.date:localISO(new Date());
   $('#f-course').value=data.course||''; $('#f-tee').value=data.tee||'';
   const kc=knownCourse(data.course,data.tee), tb=$('#holes-body'); tb.replaceChildren();
@@ -943,7 +1159,9 @@ function saveRound(){
     const pv2=tr._ps().value===''?null:+tr._ps().value;
     if(pv2!=null&&(!(pv2>=0)||pv2>99||pv2!==Math.round(pv2))) return setStatus('#save-status','I passi della buca '+n+' non sono validi.',true);
     if(pv2===0&&pp>0) return setStatus('#save-status','Alla buca '+n+' hai scritto 0 passi: se hai imbucato da fuori green, metti 0 putt.',true);
-    const row=[n,pv,sv_,pp,pv===3?'N':(tr._fw()||'U')]; if(pp>0&&pv2!=null) row.push(pv2);
+    const pnv=tr._pen().value===''?0:+tr._pen().value;
+    if(!(pnv>=0)||pnv>9||pnv!==Math.round(pnv)) return setStatus('#save-status','Le penalità della buca '+n+' non sono valide.',true);
+    const row=[n,pv,sv_,pp,pv===3?'N':(tr._fw()||'U'),(pp>0&&pv2!=null)?pv2:null,pnv];
     holes.push(row);
   }
   if(holes.length<9) return setStatus('#save-status','Inserisci almeno 9 buche con i colpi.',true);
@@ -1037,7 +1255,7 @@ function wipe(){
 }
 
 /* ---------- routing ---------- */
-const VIEWS=['panoramica','round','aggiungi','dati'];
+const VIEWS=['panoramica','analisi','round','aggiungi','dati'];
 function route(){
   let v=(location.hash||'').slice(1); if(!VIEWS.includes(v)) v='panoramica';
   if(v!=='aggiungi'&&S.editId) resetAdd();
@@ -1047,7 +1265,7 @@ function route(){
 }
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0);});
 function refresh(){
-  rebuild(); renderOverview(); renderRounds(); renderData();
+  rebuild(); renderOverview(); renderAnalisi(); renderRounds(); renderData();
   $('#courses').replaceChildren(...[...new Set(S.rounds.map(r=>r.course))].sort().map(c=>el('option',{value:c})));
   $('#tees').replaceChildren(...[...new Set(S.rounds.map(r=>r.tee).filter(Boolean))].sort().map(c=>el('option',{value:c})));
 }
