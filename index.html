@@ -132,6 +132,7 @@ h3.sub{font-family:var(--serif);font-weight:400;font-size:18px;color:var(--green
 
 .chart-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 10px 6px}
 .chart-box svg{display:block;width:100%;height:auto}
+.fwviz svg{max-width:420px;margin:0 auto}
 .chart-box .ax{fill:var(--muted);font-size:13px;font-family:var(--body)}
 .chart-box .grid{stroke:var(--line);stroke-width:1}
 .chart-box .pt{fill:var(--muted);opacity:.35}
@@ -313,7 +314,7 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;font-weight:600}
       <p class="note">Cancella tutti i round da questo telefono. Fai prima un backup.</p>
       <div class="row"><button class="btn danger" id="wipe-btn">Elimina tutti i round</button></div>
     </div>
-    <p class="note" style="margin-top:18px">Il mio golf, versione 1. Lettura screenshot con Tesseract (licenza Apache 2.0).</p>
+    <p class="note" style="margin-top:18px">Il mio golf, versione 8. Lettura screenshot con Tesseract (licenza Apache 2.0).</p>
   </section>
 </main>
 
@@ -378,7 +379,9 @@ function norm(r){
     holes:(Array.isArray(r.holes)?r.holes:[]).map(h=>({n:+h[0],par:+h[1],s:+h[2],p:+h[3],fw:String(h[4]||'U'),ps:(h[5]==null||h[5]==='')?null:+h[5]})).filter(h=>h.n>0&&h.par>0&&h.s>0)};
   let s=0,par=0,p=0,g=0,fh=0,fo=0;
   for(const h of round.holes){ s+=h.s; par+=h.par; p+=h.p; h.gir=(h.s-h.p)<=(h.par-2); if(h.gir) g++; if(h.par>=4&&isFw(h.fw)){fo++; if(h.fw==='H') fh++;} }
-  return Object.assign(round,{strokes:s,par,putts:p,gir:g,fh,fo,nh:round.holes.length,vp:s-par,added:round.src!=='garmin-fit'});
+  const psH=round.holes.filter(h=>h.p>=1);
+  const psTot=round.holes.reduce((a,h)=>a+(h.ps||0),0), psAny=round.holes.some(h=>h.ps!=null), psComplete=psH.length>0&&psH.every(h=>h.ps!=null);
+  return Object.assign(round,{psTot,psAny,psComplete,strokes:s,par,putts:p,gir:g,fh,fo,nh:round.holes.length,vp:s-par,added:round.src!=='garmin-fit'});
 }
 const isFw=f=>f==='H'||f==='M'||f==='L'||f==='R';
 function rebuild(){ S.rounds=RAW.map(norm).filter(r=>r.nh>0&&!isNaN(r.date)).sort((a,b)=>a.date-b.date); }
@@ -418,7 +421,7 @@ function nineTable(holes,label){
       tr('Putt',holes.map(h=>el('td',{},String(h.p))),String(tot('p'))),
       tr('GIR',holes.map(h=>el('td',{},el('span',{class:'dot'+(h.gir?'':' off')}))),String(holes.filter(h=>h.gir).length)),
       tr('Fairway',holes.map(h=>el('td',{},fwCell(h))),String(holes.filter(h=>h.fw==='H').length)),
-      holes.some(h=>h.ps!=null)?tr('Passi',holes.map(h=>el('td',{class:'ps'},h.ps==null?'':(h.p===0?'◦':String(h.ps)))),''):null)));
+      holes.some(h=>h.ps!=null)?tr('Passi',holes.map(h=>el('td',{class:'ps'},h.ps==null?'':(h.p===0?'◦':String(h.ps)))),String(holes.reduce((a,h)=>a+(h.ps||0),0))):null)));
 }
 function scorecard(r){
   const fr=r.holes.filter(h=>h.n<=9), bk=r.holes.filter(h=>h.n>9);
@@ -486,7 +489,7 @@ function renderOverview(){
 
   box.append(puttSection(rs));
   box.append(el('h2',{},'Andamento'));
-  const metrics=[['score','Punteggio'],['gir','GIR'],['fir','Fairway'],['putts','Putt'],['leave','Primo putt']];
+  const metrics=[['score','Punteggio'],['gir','GIR'],['fir','Fairway'],['putts','Putt'],['leave','Media passi']];
   box.append(el('div',{class:'filters',role:'group','aria-label':'Dato del grafico'},metrics.map(([k,l])=>el('button',{class:'chip','aria-pressed':String(S.metric===k),onclick:()=>{S.metric=k;renderOverview();}},l))));
   box.append(chart(rs));
 
@@ -513,11 +516,13 @@ function puttSection(rs){
   const all=rounds.flatMap(r=>r.holes), ok=all.filter(h=>h.ps!=null&&h.p>=1);
   const one=ok.filter(h=>h.p===1), two=ok.filter(h=>h.p===2), three=ok.filter(h=>h.p>=3);
   const ps=a=>a.map(h=>h.ps);
+  const full=rounds.filter(r=>r.nh===18&&r.psComplete);
   const three18=all.length?all.filter(h=>h.p>=3).length/all.length*18:null, chips=all.filter(h=>h.p===0).length;
   const tile=(k,v,sub)=>el('div',{class:'stat'},el('div',{class:'k'},k),el('div',{class:'v'},v),el('div',{class:'s'},sub));
   wrap.append(el('div',{class:'stats'},
     tile('Primo putt lasciato a',two.length?f1(avg(ps(two)))+' passi':'–',two.length?pct(two.filter(h=>h.ps<=1).length/two.length*100)+' entro 1 passo, su '+two.length+' buche con 2 putt':'nessuna buca con 2 putt'),
-    tile('Imbucati al primo putt',one.length?f1(avg(ps(one)))+' passi':'–',one.length?'il più lungo da '+Math.max(...ps(one))+' passi, '+one.length+' buche':'nessuna buca con 1 putt'),
+    tile('Media passi imbucati',one.length?f1(avg(ps(one)))+' passi':'–',one.length?'sulle '+one.length+' buche con 1 putt, il più lungo da '+Math.max(...ps(one))+' passi':'nessuna buca con 1 putt'),
+    tile('Passi imbucati a round',full.length?f1(avg(full.map(r=>r.psTot))):'–',full.length?'somma dei passi del round, media su '+full.length+(full.length===1?' round completo':' round completi'):'nessun round da 18 buche con tutti i passi'),
     tile('3 putt ogni 18 buche',f1(three18),three.length?'ultimo putt medio da '+f1(avg(ps(three)))+' passi':'nessun 3 putt'),
     tile('Approcci imbucati',String(chips),'buche chiuse con 0 putt')));
   const cell=(list,lo,hi)=>{const n=list.filter(h=>h.ps>=lo&&h.ps<=hi).length; return el('td',{class:'mx'},el('div',{class:'mxp'},list.length?Math.round(n/list.length*100)+'%':'–'),el('div',{class:'mxn'},n?String(n):''));};
@@ -528,7 +533,143 @@ function puttSection(rs){
     el('p',{class:'note'},'Ogni riga somma al 100%; sotto la percentuale c’è il numero di buche. Con 1 putt i passi sono la lunghezza del putt imbucato. Con 2 putt dicono quanto il primo putt ha lasciato la palla vicino alla buca: più passi, peggio è stato tirato il primo. Dati da '+rounds.length+' round, dal '+dfmt.format(rounds[0].date)+'.'));
   return wrap;
 }
+function fairwayViz(rs){
+  const hs=rs.flatMap(r=>r.holes).filter(h=>h.par>=4&&isFw(h.fw));
+  const box=el('div',{class:'chart-box fwviz'});
+  if(!hs.length){ box.append(el('p',{class:'note'},'Nessun fairway registrato in questo periodo.')); return box; }
+  const n=k=>hs.filter(h=>h.fw===k).length, tot=hs.length;
+  const H=n('H'),Lf=n('L'),Rt=n('R'),M=n('M');
+  const p=v=>nf1.format(v/tot*100)+'%';
+  const g=sv('svg',{viewBox:'0 0 360 300',role:'img','aria-label':'Fairway colpiti '+p(H)+', mancati a sinistra '+p(Lf)+', mancati a destra '+p(Rt)});
+  const defs=sv('defs',{},
+    sv('clipPath',{id:'fwclip'},sv('path',{d:'M118 286 C128 200 138 120 150 52 L210 52 C222 120 232 200 242 286 Z'})));
+  g.append(defs);
+  g.append(sv('rect',{x:0,y:0,width:360,height:300,rx:14,fill:'#2F6B4A'}));
+  // erba alta ai lati, con qualche ciuffo
+  for(let i=0;i<26;i++){ const x=(i*53)%360, y=20+((i*97)%260); if(x>105&&x<255) continue; g.append(sv('path',{d:`M${x} ${y} l3 -7 l3 7`,stroke:'#3E8059','stroke-width':1.6,fill:'none','stroke-linecap':'round'})); }
+  // fairway con strisce di taglio
+  const fw=sv('g',{'clip-path':'url(#fwclip)'});
+  for(let i=0;i<10;i++) fw.append(sv('rect',{x:100,y:52+i*24,width:160,height:24,fill:i%2?'#6FB07C':'#7DBD88'}));
+  g.append(fw);
+  // green, bandiera, tee
+  g.append(sv('ellipse',{cx:180,cy:40,rx:40,ry:16,fill:'#8FCB95'}));
+  g.append(sv('line',{x1:186,y1:40,x2:186,y2:12,stroke:'#fff','stroke-width':1.6}));
+  g.append(sv('path',{d:'M186 12 L201 17 L186 22 Z',fill:'#F2D400'}));
+  g.append(sv('rect',{x:166,y:282,width:28,height:8,rx:2,fill:'#5E9F6D'}));
+  const T=(x,y,t,size,fill,w)=>sv('text',{x,y,'text-anchor':'middle','font-family':'var(--serif)','font-size':size,fill,'font-weight':w||400},t);
+  const S2=(x,y,t)=>sv('text',{x,y,'text-anchor':'middle','font-family':'var(--body)','font-size':13,'font-weight':600,fill:'#E6F1E9'},t);
+  g.append(T(180,172,p(H),34,'#0B3D29'), sv('text',{x:180,y:194,'text-anchor':'middle','font-family':'var(--body)','font-size':13,'font-weight':700,fill:'#0B3D29'},'colpiti'));
+  g.append(T(56,168,p(Lf),26,'#FFFFFF'), S2(56,190,'← sinistra'));
+  g.append(T(304,168,p(Rt),26,'#FFFFFF'), S2(304,190,'destra →'));
+  box.append(g);
+  let note='Su '+tot+' tee shot di par 4 e par 5'+(rs.length?', '+rs.length+' round':'')+'.';
+  if(M) note+=' Altri '+p(M)+' mancati senza direzione: nello storico Garmin importato il lato non è registrato.';
+  box.append(el('p',{class:'note',style:'margin:8px 0 4px'},note));
+  return box;
+}
+function girViz(rs){
+  const hs=rs.flatMap(r=>r.holes);
+  const box=el('div',{class:'chart-box fwviz'});
+  if(!hs.length){ box.append(el('p',{class:'note'},'Nessuna buca in questo periodo.')); return box; }
+  const tot=hs.length, gir=hs.filter(h=>h.gir).length, miss=hs.filter(h=>!h.gir);
+  const saved=miss.filter(h=>h.s<=h.par).length, lost=miss.length-saved;
+  const p=v=>nf1.format(v/tot*100)+'%';
+  const g=sv('svg',{viewBox:'0 0 360 300',role:'img','aria-label':'Green in regulation '+p(gir)+', mancati '+p(miss.length)});
+  g.append(sv('rect',{x:0,y:0,width:360,height:300,rx:14,fill:'#2F6B4A'}));
+  for(let i=0;i<26;i++){ const x=(i*53)%360, y=20+((i*97)%260); if(x>40&&x<320&&y>55&&y<245) continue; g.append(sv('path',{d:`M${x} ${y} l3 -7 l3 7`,stroke:'#3E8059','stroke-width':1.6,fill:'none','stroke-linecap':'round'})); }
+  // avvicinamento, bunker, avant-green e green
+  g.append(sv('path',{d:'M150 300 C155 270 160 250 165 235 L195 235 C200 250 205 270 210 300 Z',fill:'#7DBD88'}));
+  g.append(sv('ellipse',{cx:70,cy:205,rx:30,ry:16,fill:'#E9DDB4',transform:'rotate(-20 70 205)'}));
+  g.append(sv('ellipse',{cx:292,cy:95,rx:28,ry:14,fill:'#E9DDB4',transform:'rotate(-15 292 95)'}));
+  g.append(sv('ellipse',{cx:180,cy:150,rx:126,ry:90,fill:'#6FB07C'}));
+  g.append(sv('ellipse',{cx:180,cy:150,rx:114,ry:80,fill:'#8FCB95'}));
+  g.append(sv('circle',{cx:226,cy:118,r:4,fill:'#0B3D29'}));
+  g.append(sv('line',{x1:226,y1:118,x2:226,y2:84,stroke:'#fff','stroke-width':1.6}));
+  g.append(sv('path',{d:'M226 84 L242 89 L226 94 Z',fill:'#F2D400'}));
+  const T=(x,y,t,size,fill,a)=>sv('text',{x,y,'text-anchor':a||'middle','font-family':'var(--serif)','font-size':size,fill},t);
+  const L=(x,y,t,fill,a)=>sv('text',{x,y,'text-anchor':a||'middle','font-family':'var(--body)','font-size':13,'font-weight':700,fill},t);
+  g.append(T(180,162,p(gir),38,'#0B3D29'), L(180,184,'green presi','#0B3D29'));
+  g.append(T(180,36,'mancati '+p(miss.length),22,'#FFFFFF'));
+  g.append(T(14,272,p(saved),22,'#FFFFFF','start'), L(14,290,'mancati, par salvato','#E6F1E9','start'));
+  g.append(T(346,272,p(lost),22,'#FFFFFF','end'), L(346,290,'mancati, bogey o peggio','#E6F1E9','end'));
+  box.append(g);
+  box.append(el('p',{class:'note',style:'margin:8px 0 4px'},'Su '+tot+' buche giocate'+(rs.length?' in '+rs.length+' round':'')+'. Le percentuali sono sul totale delle buche: presi + mancati fa 100%. Garmin non registra da che lato manchi il green, quindi i mancati sono divisi per come è finita la buca.'));
+  return box;
+}
+function puttViz(rs){
+  const r18=rs.filter(r=>r.nh===18), hs=rs.flatMap(r=>r.holes);
+  const box=el('div',{class:'chart-box fwviz'});
+  if(!hs.length){ box.append(el('p',{class:'note'},'Nessuna buca in questo periodo.')); return box; }
+  const tot=hs.length, c=f=>hs.filter(f).length;
+  const one=c(h=>h.p===1), two=c(h=>h.p===2), three=c(h=>h.p>=3), zero=c(h=>h.p===0);
+  const p=v=>nf1.format(v/tot*100)+'%';
+  const avgR=r18.length?avg(r18.map(r=>r.putts)):avg(hs.map(h=>h.p))*18;
+  const g=sv('svg',{viewBox:'0 0 360 300',role:'img','aria-label':'Putt medi a round '+f1(avgR)});
+  g.append(sv('rect',{x:0,y:0,width:360,height:300,rx:14,fill:'#2F6B4A'}));
+  for(let i=0;i<26;i++){ const x=(i*53)%360, y=20+((i*97)%260); if(x>40&&x<320&&y>55&&y<245) continue; g.append(sv('path',{d:`M${x} ${y} l3 -7 l3 7`,stroke:'#3E8059','stroke-width':1.6,fill:'none','stroke-linecap':'round'})); }
+  g.append(sv('ellipse',{cx:180,cy:150,rx:126,ry:90,fill:'#6FB07C'}));
+  g.append(sv('ellipse',{cx:180,cy:150,rx:114,ry:80,fill:'#8FCB95'}));
+  // linea di putt verso la buca, sotto i numeri
+  g.append(sv('path',{d:'M104 196 Q180 232 262 194',stroke:'#FFFFFF','stroke-width':1.6,'stroke-dasharray':'2 5',fill:'none','stroke-linecap':'round',opacity:.85}));
+  g.append(sv('circle',{cx:104,cy:196,r:5,fill:'#FFFFFF'}));
+  g.append(sv('circle',{cx:262,cy:194,r:4,fill:'#0B3D29'}));
+  g.append(sv('line',{x1:262,y1:194,x2:262,y2:160,stroke:'#fff','stroke-width':1.6}));
+  g.append(sv('path',{d:'M262 160 L278 165 L262 170 Z',fill:'#F2D400'}));
+  const T=(x,y,t,size,fill,a)=>sv('text',{x,y,'text-anchor':a||'middle','font-family':'var(--serif)','font-size':size,fill},t);
+  const L=(x,y,t,fill,a)=>sv('text',{x,y,'text-anchor':a||'middle','font-family':'var(--body)','font-size':13,'font-weight':700,fill},t);
+  g.append(T(180,162,f1(avgR),42,'#0B3D29'), L(180,184,'putt a round','#0B3D29'));
+  g.append(T(180,36,'2 putt '+p(two),22,'#FFFFFF'));
+  g.append(T(14,272,p(one),22,'#FFFFFF','start'), L(14,290,'1 putt','#E6F1E9','start'));
+  g.append(T(346,272,p(three),22,'#FFFFFF','end'), L(346,290,'3 putt o più','#E6F1E9','end'));
+  box.append(g);
+  const girH=hs.filter(h=>h.gir);
+  let note='Media sui '+r18.length+' round da 18 buche. Le percentuali sono sulle '+tot+' buche giocate';
+  note+=zero?'; il resto ('+p(zero)+') sono approcci imbucati senza putt.':'.';
+  if(girH.length) note+=' Sui green presi in regulation fai in media '+f1(avg(girH.map(h=>h.p)))+' putt a buca.';
+  box.append(el('p',{class:'note',style:'margin:8px 0 4px'},note));
+  return box;
+}
+function passiViz(rs){
+  const hs=rs.flatMap(r=>r.holes).filter(h=>h.ps!=null&&h.p>=1);
+  const box=el('div',{class:'chart-box fwviz'});
+  if(!hs.length){ box.append(el('p',{class:'note'},'Nessun passo registrato in questo periodo. Compila la colonna Passi quando aggiungi un round.')); return box; }
+  const tot=hs.length, c=f=>hs.filter(f).length, p=v=>Math.round(v/tot*100)+'%';
+  const bands=[[0,1],[2,2],[3,3],[4,5],[6,10]], R=[26,48,68,94,124], cx=180, cy=152;
+  const g=sv('svg',{viewBox:'0 0 360 300',role:'img','aria-label':'Distanza dei putt imbucati'});
+  g.append(sv('rect',{x:0,y:0,width:360,height:300,rx:14,fill:'#2F6B4A'}));
+  for(let i=0;i<26;i++){ const x=(i*53)%360, y=20+((i*97)%260); if(Math.hypot(x-cx,y-cy)<150) continue; g.append(sv('path',{d:`M${x} ${y} l3 -7 l3 7`,stroke:'#3E8059','stroke-width':1.6,fill:'none','stroke-linecap':'round'})); }
+  g.append(sv('circle',{cx,cy,r:142,fill:'#6FB07C'}));
+  g.append(sv('circle',{cx,cy,r:134,fill:'#8FCB95'}));
+  R.forEach((r,i)=>{
+    g.append(sv('circle',{cx,cy,r,fill:'none',stroke:'#FFFFFF','stroke-width':1.3,'stroke-dasharray':'3 4',opacity:.9}));
+    const t=String(bands[i][1])+(i===4?' passi':''), w=t.length*7+10;
+    g.append(sv('rect',{x:cx-w/2,y:cy+r-8,width:w,height:16,rx:8,fill:'#2E6550'}));
+    g.append(sv('text',{x:cx,y:cy+r+4,'text-anchor':'middle','font-family':'var(--body)','font-size':11,'font-weight':700,fill:'#FFFFFF'},t));
+  });
+  g.append(sv('circle',{cx,cy,r:5,fill:'#0B3D29'}));
+  // percentuali dentro ogni anello, lungo l'asse verticale
+  bands.forEach(([lo,hi],i)=>{
+    const r0=i?R[i-1]:0, m=i?(r0+R[i])/2:16;
+    g.append(sv('text',{x:cx,y:cy-m+5,'text-anchor':'middle','font-family':'var(--serif)','font-size':i?16:14,fill:'#0B3D29'},p(c(h=>h.ps>=lo&&h.ps<=hi))));
+  });
+  const T=(x,y,t,size,a)=>sv('text',{x,y,'text-anchor':a,'font-family':'var(--serif)','font-size':size,fill:'#FFFFFF'},t);
+  const Lb=(x,y,t,a)=>sv('text',{x,y,'text-anchor':a,'font-family':'var(--body)','font-size':13,'font-weight':700,fill:'#E6F1E9'},t);
+  g.append(T(14,34,f1(avg(hs.map(h=>h.ps))),26,'start'), Lb(14,52,'passi di media','start'));
+  g.append(T(346,272,p(c(h=>h.ps>10)),22,'end'), Lb(346,290,'oltre 10 passi','end'));
+  box.append(g);
+  const one=hs.filter(h=>h.p===1), two=hs.filter(h=>h.p===2);
+  let note='Distanza da cui hai imbucato, su '+tot+' buche con i passi inseriti. Ogni anello indica fino a quanti passi: 1, 2, 3, 5 e 10.';
+  if(one.length) note+=' Con 1 putt imbuchi in media da '+f1(avg(one.map(h=>h.ps)))+' passi';
+  if(two.length) note+=(one.length?', ':' ')+'con 2 putt il primo ti lascia a '+f1(avg(two.map(h=>h.ps)))+' passi';
+  if(one.length||two.length) note+='.';
+  box.append(el('p',{class:'note',style:'margin:8px 0 4px'},note));
+  return box;
+}
 function chart(rs){
+  if(S.metric==='leave') return passiViz(rs);
+  if(S.metric==='putts') return puttViz(rs);
+  if(S.metric==='gir') return girViz(rs);
+  if(S.metric==='fir') return fairwayViz(rs);
   const m=S.metric, pts=[];
   for(const r of rs){let v=null;
     if(m==='score'&&r.nh===18) v=r.strokes; else if(m==='putts'&&r.nh===18) v=r.putts;
@@ -573,7 +714,7 @@ function renderRounds(){
     row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
     tb.append(row);
     if(open) tb.append(el('tr',{class:'detail'},el('td',{colspan:'6'},
-      el('div',{class:'note',style:'margin-bottom:6px'},dlong.format(r.date)+(r.tee?', tee '+r.tee:'')+(r.fo?', fairway '+r.fh+'/'+r.fo:'')),
+      el('div',{class:'note',style:'margin-bottom:6px'},dlong.format(r.date)+(r.tee?', tee '+r.tee:'')+(r.fo?', fairway '+r.fh+'/'+r.fo:'')+(r.psAny?', passi imbucati '+r.psTot:'')),
       scorecard(r),
       el('div',{class:'row'},el('button',{class:'btn sec',onclick:e=>{e.stopPropagation();editRound(r);}},'Modifica'),
         el('button',{class:'btn danger',onclick:e=>{e.stopPropagation();deleteRound(r);}},'Elimina')))));
@@ -627,16 +768,95 @@ function renderThumbs(){
   if(files.length) th.append(el('button',{class:'btn sec',onclick:()=>{files=[];renderThumbs();}},'Rimuovi'));
   $('#read-btn').disabled=!files.length;
 }
+/* Lettura casella per casella: serve per i colpi dentro i riquadri (bogey, doppio bogey)
+   e per i simboli del fairway (✓ colpito, ↖ mancato a sinistra, ↗ mancato a destra). */
+function cellMask(ctx,cx,cy,hw,hh){
+  const x0=Math.max(0,Math.round(cx-hw)), y0=Math.max(0,Math.round(cy-hh));
+  const w=Math.min(ctx.canvas.width-x0,Math.round(hw*2)), h=Math.min(ctx.canvas.height-y0,Math.round(hh*2));
+  if(w<4||h<4) return null;
+  const d=ctx.getImageData(x0,y0,w,h).data, m=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++) m[i]=d[i*4]<140?1:0;
+  return {m,w,h};
+}
+function dropLines(c){
+  const {m,w,h}=c, clearR=[], clearC=[];
+  for(let y=0;y<h;y++){let run=0,best=0;for(let x=0;x<w;x++){run=m[y*w+x]?run+1:0;if(run>best)best=run;} if(best>w*0.33) clearR.push(y);}
+  for(let x=0;x<w;x++){let run=0,best=0;for(let y=0;y<h;y++){run=m[y*w+x]?run+1:0;if(run>best)best=run;} if(best>h*0.5) clearC.push(x);}
+  for(const y of clearR) for(let d=-2;d<=2;d++){const yy=y+d; if(yy>=0&&yy<h) for(let x=0;x<w;x++) m[yy*w+x]=0;}
+  for(const x of clearC) for(let d=-2;d<=2;d++){const xx=x+d; if(xx>=0&&xx<w) for(let y=0;y<h;y++) m[y*w+xx]=0;}
+}
+function mainInk(c){
+  const {m,w,h}=c, lab=new Int32Array(w*h), comps=[]; let id=0;
+  for(let i=0;i<w*h;i++){ if(!m[i]||lab[i]) continue; id++; const st=[i]; lab[i]=id; let n=0,x0=w,x1=0,y0=h,y1=0;
+    while(st.length){const p=st.pop(),x=p%w,y=(p-x)/w;n++; if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      for(const q of [p-1,p+1,p-w,p+w]){ if(q<0||q>=w*h||!m[q]||lab[q]) continue; if((q===p-1&&x===0)||(q===p+1&&x===w-1)) continue; lab[q]=id; st.push(q);} }
+    comps.push({id,n,x0,x1,y0,y1}); }
+  if(!comps.length) return null;
+  const big=Math.max(...comps.map(k=>k.n)); if(big<12) return null;
+  const keep=comps.filter(k=>k.n>=big*0.25), ids=new Set(keep.map(k=>k.id));
+  const bb={x0:Math.min(...keep.map(k=>k.x0)),x1:Math.max(...keep.map(k=>k.x1)),y0:Math.min(...keep.map(k=>k.y0)),y1:Math.max(...keep.map(k=>k.y1))};
+  return {bb,on:i=>ids.has(lab[i])};
+}
+function fairwayCell(ctx,x,y,step,rowH){
+  const c=cellMask(ctx,x,y,step*0.4,rowH*1.1); if(!c) return null;
+  const ink=mainInk(c); if(!ink) return null;
+  const {bb,on}=ink, W=bb.x1-bb.x0+1, H=bb.y1-bb.y0+1;
+  const q=(r0,r1,c0,c1)=>{let n=0,t=0;for(let yy=bb.y0+Math.floor(r0*H);yy<bb.y0+Math.ceil(r1*H);yy++)for(let xx=bb.x0+Math.floor(c0*W);xx<bb.x0+Math.ceil(c1*W);xx++){t++;if(on(yy*c.w+xx))n++;}return t?n/t:0;};
+  const top=q(0,.2,0,1), tl=q(0,.33,0,.33), tr=q(0,.33,.67,1);
+  if(top>=0.35) return tl>tr?'L':'R';
+  return 'H';
+}
+async function digitCell(w,ctx,x,y,step,rowH){
+  const c=cellMask(ctx,x,y,step*0.42,rowH*1.3); if(!c) return null;
+  dropLines(c);
+  const ink=mainInk(c); if(!ink) return null;
+  const {bb,on}=ink, W=bb.x1-bb.x0+1, H=bb.y1-bb.y0+1;
+  if(H<rowH*0.4) return null;
+  const k=Math.min(4,70/H), pad=30, out=document.createElement('canvas');
+  out.width=Math.round(W*k)+pad*2; out.height=Math.round(H*k)+pad*2;
+  const o=out.getContext('2d'); o.fillStyle='#fff'; o.fillRect(0,0,out.width,out.height); o.fillStyle='#000';
+  for(let yy=bb.y0;yy<=bb.y1;yy++) for(let xx=bb.x0;xx<=bb.x1;xx++) if(on(yy*c.w+xx)) o.fillRect(pad+(xx-bb.x0)*k,pad+(yy-bb.y0)*k,Math.ceil(k),Math.ceil(k));
+  const r=await w.recognize(out);
+  const t=(r.data.text||'').replace(/\D/g,'');
+  return /^\d{1,2}$/.test(t)?+t:null;
+}
 async function ocrPass(w,mode,progress){
-  let lines=[], text='', y=0;
+  const opts={courses:[...new Set(S.rounds.map(r=>r.course))],tees:[...new Set(S.rounds.map(r=>r.tee).filter(Boolean))]};
+  let text='', merged={}, meta={date:null,course:null,tee:null};
+  const shots=[];
   for(let i=0;i<files.length;i++){
     const c=prepCanvas(files[i].img,mode);
     progress(i);
     const r=await w.recognize(c,{},{blocks:true,text:true});
-    lines=lines.concat(GolfOCR.linesFromTesseract(r.data,y)); y+=c.height+200; text+=(text?'\n\n':'')+r.data.text;
+    text+=(text?'\n\n':'')+r.data.text;
+    const res=GolfOCR.parse(GolfOCR.linesFromTesseract(r.data,0),Object.assign({width:c.width},opts));
+    shots.push({c,res});
+    meta.date=meta.date||res.date; meta.course=meta.course||res.course; meta.tee=meta.tee||res.tee;
   }
-  const res=GolfOCR.parse(lines,{courses:[...new Set(S.rounds.map(r=>r.course))],tees:[...new Set(S.rounds.map(r=>r.tee).filter(Boolean))]});
-  res.raw=text; return res;
+  // casella per casella
+  await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789'});
+  try{
+    for(const {c,res} of shots){
+      const ctx=c.getContext('2d',{willReadFrequently:true});
+      const byN={}; for(const h of res.holes) byN[h.hole]=Object.assign({},h);
+      for(const L of res.layouts){
+        let yS=L.y.strokes, yF=L.y.fw;
+        if(!L.labeled&&L.y.idx!=null&&L.y.putts!=null&&L.y.putts>L.y.idx){ const d=L.y.putts-L.y.idx; yS=L.y.idx+d*0.234; yF=L.y.idx+d*0.512; }
+        for(const col of L.cols){
+          const h=byN[col.n]||(byN[col.n]={hole:col.n});
+          if(yS!=null){ const v=await digitCell(w,ctx,col.x,yS,L.step,L.rowH); if(v!=null&&v>=1&&v<=15){ h.strokes=v; h.cell=true; } }
+          if(yF!=null&&!L.labeled&&h.par>=4){ const f=fairwayCell(ctx,col.x,yF,L.step,L.rowH); if(f) h.fw=f; }
+        }
+      }
+      for(const h of Object.values(byN)){
+        const m=merged[h.hole]||(merged[h.hole]={hole:h.hole});
+        for(const k of ['par','putts','fw']) if(m[k]==null&&h[k]!=null) m[k]=h[k];
+        if(h.strokes!=null&&(m.strokes==null||(h.cell&&!m.cell))){ m.strokes=h.strokes; m.cell=!!h.cell; }
+      }
+    }
+  }finally{ await w.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''}); }
+  const holes=Object.values(merged).filter(h=>h.strokes!=null||h.par!=null).sort((a,b)=>a.hole-b.hole);
+  return Object.assign(meta,{holes,raw:text});
 }
 async function readShots(){
   if(!files.length) return;
@@ -652,7 +872,7 @@ async function readShots(){
     $('#raw-text').textContent=res.raw||''; $('#raw').hidden=!res.raw;
     if(!got(res)){ setStatus('#shot-status','Non ho trovato i punteggi nello screenshot. Puoi inserirli a mano: il testo letto è qui sotto.',true); openForm({date:res.date,course:res.course,tee:res.tee}); return; }
     openForm(res);
-    setStatus('#shot-status','Ho letto '+got(res)+' buche. Controlla i numeri e completa i fairway prima di salvare.');
+    setStatus('#shot-status','Ho letto '+got(res)+' buche. Controlla i numeri prima di salvare: i riquadri gialli sono i dati da completare.');
   }catch(e){
     setStatus('#shot-status','La lettura non è riuscita. Riprova o inserisci i dati a mano.',true);
   }finally{ $('#read-btn').disabled=!files.length; $('#manual-btn').disabled=false; }
@@ -801,10 +1021,13 @@ async function importFile(file){
     const incoming=Array.isArray(data)?data:(Array.isArray(data.rounds)?data.rounds:null);
     if(!incoming) throw new Error('formato');
     const ok=incoming.filter(r=>r&&r.id!=null&&r.date&&Array.isArray(r.holes)&&r.holes.length);
-    const have=new Set(RAW.map(r=>String(r.id)));
+    const have=new Map(RAW.map(r=>[String(r.id),r]));
     const fresh=ok.filter(r=>!have.has(String(r.id))).map(r=>Object.assign({},r,{id:String(r.id)}));
-    if(!fresh.length){ setStatus('#import-status','Nessun round nuovo: sono già tutti presenti.'); return; }
-    if(persist(RAW.concat(fresh))){ askPersistence(); setStatus('#import-status','Importati '+fresh.length+' round.'); }
+    // I round dello storico Garmin già presenti vengono aggiornati con la versione nuova; quelli aggiunti da te restano come sono.
+    const upd=new Map(ok.filter(r=>{const o=have.get(String(r.id)); return o&&o.src==='garmin-fit'&&r.src==='garmin-fit'&&JSON.stringify(o.holes)!==JSON.stringify(r.holes);}).map(r=>[String(r.id),r]));
+    if(!fresh.length&&!upd.size){ setStatus('#import-status','Nessun round nuovo: sono già tutti presenti.'); return; }
+    const list=RAW.map(r=>upd.has(String(r.id))?Object.assign({},upd.get(String(r.id)),{id:String(r.id)}):r).concat(fresh);
+    if(persist(list)){ askPersistence(); setStatus('#import-status',[fresh.length?'Importati '+fresh.length+' round.':'',upd.size?'Aggiornati '+upd.size+' round dello storico.':''].filter(Boolean).join(' ')); }
   }catch(e){ setStatus('#import-status','Questo file non contiene round validi. Scegli storico-golf.json o un backup di questa app.',true); }
 }
 function wipe(){

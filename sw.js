@@ -1,5 +1,5 @@
 /* Il mio golf: service worker per l'uso offline. Cambia VERSION a ogni aggiornamento dei file. */
-const VERSION = "ilmiogolf-v1";
+const VERSION = "ilmiogolf-v8";
 const ASSETS = [
   "./", "./index.html", "./ocr.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png",

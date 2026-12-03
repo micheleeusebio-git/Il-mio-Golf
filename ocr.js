@@ -22,7 +22,7 @@
   }
 
   // Cerca nella riga una sequenza di numeri di buca consecutivi (1-9 o 10-18).
-  function holeRun(line) {
+  function holeRun(line, opts) {
     const v = line.nums;
     let best = null;
     for (let i = 0; i < v.length; i++) {
@@ -37,15 +37,40 @@
       if (run.length >= 5 && (!best || run.length > best.length)) best = run;
     }
     if (!best) return null;
-    // colonne: posizione x per ogni buca, con interpolazione e estrapolazione
-    const first = best[0], last = best[best.length - 1];
-    const step = (last.x - first.x) / (last.n - first.n);
+    // colonne: posizione x per ogni buca. Il passo è la mediana tra buche vicine,
+    // senza attraversare la colonna Out tra la 9 e la 10.
+    const diffs = [];
+    for (let k = 1; k < best.length; k++) {
+      const a = best[k - 1], b = best[k];
+      if (a.n <= 9 && b.n >= 10) continue;
+      diffs.push((b.x - a.x) / (b.n - a.n));
+    }
+    diffs.sort((p, q) => p - q);
+    const step = diffs.length ? diffs[Math.floor(diffs.length / 2)] : 0;
     if (!(step > 0)) return null;
-    const start = first.n <= 9 ? 1 : 10, end = start + 8;
+    const W = (opts && opts.width) || 0;
+    const nines = [];
+    if (best[0].n <= 9) nines.push([1, 9]);
+    if (best[best.length - 1].n >= 10) nines.push([10, 18]);
     const cols = [];
-    for (let n = start; n <= end; n++) {
-      const hit = best.find(w => w.n === n);
-      cols.push({ n, x: hit ? hit.x : first.x + (n - first.n) * step });
+    for (const [lo, hi] of nines) {
+      const hits = best.filter(w => w.n >= lo && w.n <= hi);
+      if (!hits.length) continue;
+      for (let n = lo; n <= hi; n++) {
+        let x;
+        const hit = hits.find(w => w.n === n);
+        if (hit) x = hit.x;
+        else {
+          const prev = hits.filter(w => w.n < n).pop(), next = hits.find(w => w.n > n);
+          if (prev && next) x = prev.x + (next.x - prev.x) * (n - prev.n) / (next.n - prev.n);
+          else if (prev) x = prev.x + (n - prev.n) * step;
+          else x = next.x - (next.n - n) * step;
+          if (x < step * 0.35) continue;
+          if (W && x > W - step * 0.35) continue;
+          if (!W && (n < best[0].n || n > best[best.length - 1].n)) continue;
+        }
+        cols.push({ n, x });
+      }
     }
     return { cols, step };
   }
@@ -67,43 +92,62 @@
     return out;
   }
 
-  function parseHorizontal(L) {
+  function parseHorizontal(L, layouts, opts) {
     const holes = {};
     for (let i = 0; i < L.length; i++) {
-      const run = holeRun(L[i]);
+      const run = holeRun(L[i], opts);
       if (!run) continue;
       const rowH = L[i].h || 20;
-      let par = null, strokes = null, putts = null;
+      const block = [];
       for (let j = i + 1; j < L.length; j++) {
-        const line = L[j];
-        if (holeRun(line)) break;
-        if (line.y - L[i].y > rowH * 14) break;
-        const vals = rowValues(line, run.cols, run.step);
-        const arr = Object.values(vals);
-        if (arr.length < 4) continue;
-        const lab = line.label;
-        let kind = null;
-        if (LBL.par.test(lab)) kind = "par";
-        else if (LBL.putts.test(lab)) kind = "putts";
-        else if (LBL.strokes.test(lab)) kind = "strokes";
-        else if (LBL.skip.test(lab)) kind = "skip";
-        else {
-          const distinct = new Set(arr).size;
-          const looksIndex = distinct >= arr.length - 1 && arr.filter(v => v > 9).length >= 2 && arr.every(v => v <= 18);
-          if (looksIndex) kind = "skip";
-          else if (!par && arr.every(v => v >= 3 && v <= 5)) kind = "par";
-          else if (!strokes && arr.every(v => v >= 1 && v <= 15)) kind = "strokes";
-          else if (!putts && arr.every(v => v <= 5)) kind = "putts";
+        if (holeRun(L[j], opts)) break;
+        if (L[j].y - L[i].y > rowH * 45) break;
+        block.push(L[j]);
+      }
+      let par = null, strokes = null, putts = null, iPar = -1, iIdx = -1, iStr = -1, iPut = -1, labeled = false;
+      // 1) righe con etichetta
+      block.forEach((line, k) => {
+        const vals = rowValues(line, run.cols, run.step), n = Object.keys(vals).length, lab = line.label;
+        if (n < 1) return;
+        if (LBL.par.test(lab) && !par) { par = vals; iPar = k; labeled = true; }
+        else if (LBL.putts.test(lab) && !putts) { putts = vals; iPut = k; labeled = true; }
+        else if (LBL.strokes.test(lab) && !strokes) { strokes = vals; iStr = k; labeled = true; }
+      });
+      // 2) righe senza etichetta (es. app Garmin): par, indice, poi colpi, simboli, putt
+      block.forEach((line, k) => {
+        if (k === iPar || k === iPut || k === iStr) return;
+        const vals = rowValues(line, run.cols, run.step), arr = Object.values(vals);
+        if (arr.length < 4 || LBL.skip.test(line.label)) return;
+        const looksIndex = new Set(arr).size >= arr.length - 1 && arr.filter(v => v > 9).length >= 2 && arr.every(v => v <= 18);
+        if (!par && iStr < 0 && arr.every(v => v >= 3 && v <= 5)) { par = vals; iPar = k; }
+        else if (looksIndex && iIdx < 0 && iStr < 0) iIdx = k;
+      });
+      const head = Math.max(iPar, iIdx);
+      if (iStr < 0 && head >= 0 && block[head + 1]) {
+        iStr = head + 1;
+        const v = rowValues(block[iStr], run.cols, run.step);
+        if (Object.values(v).every(x => x >= 1 && x <= 15)) strokes = v; else strokes = {};
+      }
+      if (iPut < 0 && iStr >= 0) {
+        let symbolsBetween = false;
+        for (let k = iStr + 1; k < block.length; k++) {
+          const vals = rowValues(block[k], run.cols, run.step), arr = Object.values(vals);
+          if (arr.length >= 4 && arr.every(v => v <= 6) && (symbolsBetween || k === block.length - 1 || !block.slice(iStr + 1).some(l => l.nums.length < 3))) { putts = vals; iPut = k; break; }
+          if (arr.length < 3) symbolsBetween = true;
         }
-        if (kind === "par" && !par) par = vals;
-        else if (kind === "strokes" && !strokes) strokes = vals;
-        else if (kind === "putts" && !putts) putts = vals;
       }
       for (const c of run.cols) {
         const h = holes[c.n] || (holes[c.n] = { hole: c.n });
         if (par && par[c.n] != null && par[c.n] >= 3 && par[c.n] <= 6 && h.par == null) h.par = par[c.n];
         if (strokes && strokes[c.n] != null && h.strokes == null) h.strokes = strokes[c.n];
         if (putts && putts[c.n] != null && putts[c.n] <= 6 && h.putts == null) h.putts = putts[c.n];
+      }
+      if (layouts) {
+        const y = k => k >= 0 && block[k] ? block[k].y : null;
+        const yS = y(iStr), yP = y(iPut);
+        let yFw = null;
+        if (iStr >= 0 && iPut > iStr + 1) yFw = block[iStr + 1].y;
+        layouts.push({ cols: run.cols, step: run.step, rowH, labeled, y: { head: L[i].y, par: y(iPar), idx: y(iIdx), strokes: yS, fw: yFw, putts: yP } });
       }
     }
     return holes;
@@ -163,7 +207,8 @@
     opts = opts || {};
     const L = prepLines(lines);
     const text = L.map(l => l.words.map(w => w.t).join(" ")).join("\n");
-    let holes = parseHorizontal(L);
+    const layouts = [];
+    let holes = parseHorizontal(L, layouts, opts);
     const count = o => Object.values(o).filter(h => h.strokes != null).length;
     if (count(holes) < 6) { const v = parseVertical(L); if (count(v) > count(holes)) holes = v; }
     const list = Object.values(holes).filter(h => h.strokes != null || h.par != null).sort((a, b) => a.hole - b.hole);
@@ -172,6 +217,7 @@
       course: findCourse(text, opts.courses),
       tee: findTee(text, opts.tees),
       holes: list,
+      layouts,
       text
     };
   }
